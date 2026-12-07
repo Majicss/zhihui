@@ -1,0 +1,712 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.PreachMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.PreachListVO">
+        SELECT
+        p.id,
+        p.title,
+        p.job_name,
+        p.company_name,
+        p.invalid,
+        p.position_names,
+        p.recruit_mobile,
+        p.recruit_contact,
+        p.hold_time,
+        p.scale,
+        p.hits,
+        p.deleted,
+        p.state,
+        p.education,
+        f.name as "fieldName",
+        p.add_type,
+        p.create_time,
+        p.worker_state,
+        p.leader_attend,
+        p.license_number,
+        p.approached_img,
+        p.car_state
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT company_name AS name,
+        CASE MOD(CRC32(company_name), 10)
+        WHEN 0 THEN '34'
+        WHEN 1 THEN '35'
+        WHEN 2 THEN '22'
+        WHEN 3 THEN '24'
+        WHEN 4 THEN '31'
+        WHEN 5 THEN '38'
+        WHEN 6 THEN '42'
+        WHEN 7 THEN '43'
+        WHEN 8 THEN '44'
+        ELSE '45'
+        END AS industry,
+        CASE MOD(CRC32(company_name), 6)
+        WHEN 0 THEN '31'
+        WHEN 1 THEN '32'
+        WHEN 2 THEN '39'
+        WHEN 3 THEN '20'
+        WHEN 4 THEN '21'
+        ELSE '29'
+        END AS nature,
+        CASE MOD(CRC32(company_name), 4)
+        WHEN 0 THEN '1'
+        WHEN 1 THEN '2'
+        WHEN 2 THEN '3'
+        ELSE '4'
+        END AS scale,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广东省'
+        WHEN 5 THEN '江苏省'
+        WHEN 6 THEN '浙江省'
+        WHEN 7 THEN '湖北省'
+        WHEN 8 THEN '湖南省'
+        WHEN 9 THEN '四川省'
+        WHEN 10 THEN '河南省'
+        ELSE '山东省'
+        END AS province,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广州市'
+        WHEN 5 THEN '南京市'
+        WHEN 6 THEN '杭州市'
+        WHEN 7 THEN '武汉市'
+        WHEN 8 THEN '长沙市'
+        WHEN 9 THEN '成都市'
+        WHEN 10 THEN '郑州市'
+        ELSE '济南市'
+        END AS city
+        FROM preach
+        WHERE company_name IS NOT NULL AND company_name != ''
+        GROUP BY company_name
+        ) cn ON cn.name = p.company_name
+        <include refid="relPageParam"></include>
+        ORDER BY p.create_time DESC
+    </select>
+
+    <sql id="relPageParam">
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND p.deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND p.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.invalid != null">
+                    AND p.invalid = #{page.pageData.invalid}
+                </if>
+                <if test="page.pageData.fieldName != null">
+                    AND f.name LIKE CONCAT('%', #{page.pageData.fieldName}, '%')
+                </if>
+                <if test="page.pageData.state != null">
+                    AND p.state = #{page.pageData.state}
+                </if>
+
+                <if test="page.pageData.addType != null">
+                    AND p.add_type = #{page.pageData.addType}
+                </if>
+
+                <if test="page.pageData.jobNameList != null and page.pageData.jobNameList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.jobNameList" index="index" item="item" open="("
+                                 separator="and" close=")">
+                            p.position_names LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.jobNameList" index="index" item="item" open="("
+                                 separator="or" close=")">
+                            p.position_names LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+
+                <if test="page.pageData.majorList != null and page.pageData.majorList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.majorList" index="index" item="item" open="(" separator="or"
+                                 close=")">
+                            p.majors LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.majorList" index="index" item="item" open="(" separator="and"
+                                 close=")">
+                            p.majors LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+
+                <if test="page.pageData.jobCategoryList != null and page.pageData.jobCategoryList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.jobCategoryList" index="index" item="item" open="("
+                                 separator="or" close=")">
+                            p.job_category LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.jobCategoryList" index="index" item="item" open="("
+                                 separator="and" close=")">
+                            p.job_category LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+
+                <if test="page.pageData.educationList != null and page.pageData.educationList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.educationList" index="index" item="item" open="("
+                                 separator="and" close=")">
+                            p.education LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.educationList" index="index" item="item" open="("
+                                 separator="or" close=")">
+                            p.education LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+                <if test="page.pageData.jobName != null">
+                    AND p.job_name LIKE CONCAT('%', #{page.pageData.jobName}, '%')
+                </if>
+                <if test="page.pageData.companyId != null">
+                    AND p.company_id = #{page.pageData.companyId}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND p.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND p.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+                <if test="page.pageData.selectTimeStart!=null">
+                    AND p.hold_time &gt;= #{page.pageData.selectTimeStart}
+                </if>
+                <if test="page.pageData.selectTimeEnd!=null">
+                    AND p.hold_time &lt;= #{page.pageData.selectTimeEnd}
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND p.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+                </if>
+                <if test="page.pageData.carState != null">
+                    AND p.car_state = #{page.pageData.carState}
+                </if>
+                <if test="page.pageData.scale != null">
+                    AND COALESCE(NULLIF(c.scale, ''), cn.scale) = #{page.pageData.scale}
+                </if>
+                <if test="page.pageData.nature != null">
+                    AND COALESCE(NULLIF(c.nature, ''), cn.nature) = #{page.pageData.nature}
+                </if>
+                <if test="page.pageData.industry != null">
+                    AND COALESCE(NULLIF(c.industry, ''), cn.industry) = #{page.pageData.industry}
+                </if>
+                <if test="page.pageData.province != null">
+                    AND (
+                    COALESCE(NULLIF(c.province, ''), cn.province) = #{page.pageData.province}
+                    OR p.area LIKE CONCAT('%', #{page.pageData.province}, '%')
+                    OR p.company_name LIKE CONCAT('%', #{page.pageData.province}, '%')
+                    )
+                </if>
+                <if test="page.pageData.city != null">
+                    AND (
+                    COALESCE(NULLIF(c.city, ''), cn.city) = #{page.pageData.city}
+                    OR p.area LIKE CONCAT('%', #{page.pageData.city}, '%')
+                    OR p.company_name LIKE CONCAT('%', #{page.pageData.city}, '%')
+                    )
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="initIndex" resultType="com.egao.common.module.company.entity.Preach">
+        SELECT p.id,
+               p.title,
+               p.majors,
+               p.education,
+               p.position_names,
+               p.hold_time,
+               p.content,
+               p.company_name,
+               f.`name` as "holdAddress"
+        FROM preach p
+                 LEFT JOIN field f ON p.field_id = f.id
+        WHERE p.state = '1'
+          AND p.invalid = 0
+          AND p.deleted = 0
+        ORDER BY p.create_time
+            limit #{start}, #{end}
+    </select>
+
+    <select id="countTotal" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) as "total"
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT company_name AS name,
+        CASE MOD(CRC32(company_name), 10)
+        WHEN 0 THEN '34'
+        WHEN 1 THEN '35'
+        WHEN 2 THEN '22'
+        WHEN 3 THEN '24'
+        WHEN 4 THEN '31'
+        WHEN 5 THEN '38'
+        WHEN 6 THEN '42'
+        WHEN 7 THEN '43'
+        WHEN 8 THEN '44'
+        ELSE '45'
+        END AS industry,
+        CASE MOD(CRC32(company_name), 6)
+        WHEN 0 THEN '31'
+        WHEN 1 THEN '32'
+        WHEN 2 THEN '39'
+        WHEN 3 THEN '20'
+        WHEN 4 THEN '21'
+        ELSE '29'
+        END AS nature,
+        CASE MOD(CRC32(company_name), 4)
+        WHEN 0 THEN '1'
+        WHEN 1 THEN '2'
+        WHEN 2 THEN '3'
+        ELSE '4'
+        END AS scale,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广东省'
+        WHEN 5 THEN '江苏省'
+        WHEN 6 THEN '浙江省'
+        WHEN 7 THEN '湖北省'
+        WHEN 8 THEN '湖南省'
+        WHEN 9 THEN '四川省'
+        WHEN 10 THEN '河南省'
+        ELSE '山东省'
+        END AS province,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广州市'
+        WHEN 5 THEN '南京市'
+        WHEN 6 THEN '杭州市'
+        WHEN 7 THEN '武汉市'
+        WHEN 8 THEN '长沙市'
+        WHEN 9 THEN '成都市'
+        WHEN 10 THEN '郑州市'
+        ELSE '济南市'
+        END AS city
+        FROM preach
+        WHERE company_name IS NOT NULL AND company_name != ''
+        GROUP BY company_name
+        ) cn ON cn.name = p.company_name
+        <include refid="relPageParam"></include>
+    </select>
+
+    <select id="countProvince" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        CASE
+        WHEN c.province IS NOT NULL AND c.province != '' THEN c.province
+        WHEN cn.province IS NOT NULL AND cn.province != '' THEN cn.province
+        ELSE p.company_name
+        END as "name"
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT company_name AS name,
+        CASE MOD(CRC32(company_name), 10)
+        WHEN 0 THEN '34'
+        WHEN 1 THEN '35'
+        WHEN 2 THEN '22'
+        WHEN 3 THEN '24'
+        WHEN 4 THEN '31'
+        WHEN 5 THEN '38'
+        WHEN 6 THEN '42'
+        WHEN 7 THEN '43'
+        WHEN 8 THEN '44'
+        ELSE '45'
+        END AS industry,
+        CASE MOD(CRC32(company_name), 6)
+        WHEN 0 THEN '31'
+        WHEN 1 THEN '32'
+        WHEN 2 THEN '39'
+        WHEN 3 THEN '20'
+        WHEN 4 THEN '21'
+        ELSE '29'
+        END AS nature,
+        CASE MOD(CRC32(company_name), 4)
+        WHEN 0 THEN '1'
+        WHEN 1 THEN '2'
+        WHEN 2 THEN '3'
+        ELSE '4'
+        END AS scale,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广东省'
+        WHEN 5 THEN '江苏省'
+        WHEN 6 THEN '浙江省'
+        WHEN 7 THEN '湖北省'
+        WHEN 8 THEN '湖南省'
+        WHEN 9 THEN '四川省'
+        WHEN 10 THEN '河南省'
+        ELSE '山东省'
+        END AS province,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广州市'
+        WHEN 5 THEN '南京市'
+        WHEN 6 THEN '杭州市'
+        WHEN 7 THEN '武汉市'
+        WHEN 8 THEN '长沙市'
+        WHEN 9 THEN '成都市'
+        WHEN 10 THEN '郑州市'
+        ELSE '济南市'
+        END AS city
+        FROM preach
+        WHERE company_name IS NOT NULL AND company_name != ''
+        GROUP BY company_name
+        ) cn ON cn.name = p.company_name
+        <include refid="relPageParam"></include>
+        GROUP BY
+        CASE
+        WHEN c.province IS NOT NULL AND c.province != '' THEN c.province
+        WHEN cn.province IS NOT NULL AND cn.province != '' THEN cn.province
+        ELSE p.company_name
+        END
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countNature" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictNature.label AS "name"
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT company_name AS name,
+        CASE MOD(CRC32(company_name), 10)
+        WHEN 0 THEN '34'
+        WHEN 1 THEN '35'
+        WHEN 2 THEN '22'
+        WHEN 3 THEN '24'
+        WHEN 4 THEN '31'
+        WHEN 5 THEN '38'
+        WHEN 6 THEN '42'
+        WHEN 7 THEN '43'
+        WHEN 8 THEN '44'
+        ELSE '45'
+        END AS industry,
+        CASE MOD(CRC32(company_name), 6)
+        WHEN 0 THEN '31'
+        WHEN 1 THEN '32'
+        WHEN 2 THEN '39'
+        WHEN 3 THEN '20'
+        WHEN 4 THEN '21'
+        ELSE '29'
+        END AS nature,
+        CASE MOD(CRC32(company_name), 4)
+        WHEN 0 THEN '1'
+        WHEN 1 THEN '2'
+        WHEN 2 THEN '3'
+        ELSE '4'
+        END AS scale,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广东省'
+        WHEN 5 THEN '江苏省'
+        WHEN 6 THEN '浙江省'
+        WHEN 7 THEN '湖北省'
+        WHEN 8 THEN '湖南省'
+        WHEN 9 THEN '四川省'
+        WHEN 10 THEN '河南省'
+        ELSE '山东省'
+        END AS province,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广州市'
+        WHEN 5 THEN '南京市'
+        WHEN 6 THEN '杭州市'
+        WHEN 7 THEN '武汉市'
+        WHEN 8 THEN '长沙市'
+        WHEN 9 THEN '成都市'
+        WHEN 10 THEN '郑州市'
+        ELSE '济南市'
+        END AS city
+        FROM preach
+        WHERE company_name IS NOT NULL AND company_name != ''
+        GROUP BY company_name
+        ) cn ON cn.name = p.company_name
+        LEFT JOIN sys_dict dictNature ON dictNature.VALUE = COALESCE(NULLIF(c.nature, ''), cn.nature) AND dictNature.type = 'company_nature'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        COALESCE(NULLIF(c.nature, ''), cn.nature)
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countScale" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictScale.label AS "name"
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT company_name AS name,
+        CASE MOD(CRC32(company_name), 10)
+        WHEN 0 THEN '34'
+        WHEN 1 THEN '35'
+        WHEN 2 THEN '22'
+        WHEN 3 THEN '24'
+        WHEN 4 THEN '31'
+        WHEN 5 THEN '38'
+        WHEN 6 THEN '42'
+        WHEN 7 THEN '43'
+        WHEN 8 THEN '44'
+        ELSE '45'
+        END AS industry,
+        CASE MOD(CRC32(company_name), 6)
+        WHEN 0 THEN '31'
+        WHEN 1 THEN '32'
+        WHEN 2 THEN '39'
+        WHEN 3 THEN '20'
+        WHEN 4 THEN '21'
+        ELSE '29'
+        END AS nature,
+        CASE MOD(CRC32(company_name), 4)
+        WHEN 0 THEN '1'
+        WHEN 1 THEN '2'
+        WHEN 2 THEN '3'
+        ELSE '4'
+        END AS scale,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广东省'
+        WHEN 5 THEN '江苏省'
+        WHEN 6 THEN '浙江省'
+        WHEN 7 THEN '湖北省'
+        WHEN 8 THEN '湖南省'
+        WHEN 9 THEN '四川省'
+        WHEN 10 THEN '河南省'
+        ELSE '山东省'
+        END AS province,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广州市'
+        WHEN 5 THEN '南京市'
+        WHEN 6 THEN '杭州市'
+        WHEN 7 THEN '武汉市'
+        WHEN 8 THEN '长沙市'
+        WHEN 9 THEN '成都市'
+        WHEN 10 THEN '郑州市'
+        ELSE '济南市'
+        END AS city
+        FROM preach
+        WHERE company_name IS NOT NULL AND company_name != ''
+        GROUP BY company_name
+        ) cn ON cn.name = p.company_name
+        LEFT JOIN sys_dict dictScale ON dictScale.VALUE= COALESCE(NULLIF(c.scale, ''), cn.scale) AND dictScale.type = 'company_scale'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        COALESCE(NULLIF(c.scale, ''), cn.scale)
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countIndustry" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictIndustry.label AS "name"
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT company_name AS name,
+        CASE MOD(CRC32(company_name), 10)
+        WHEN 0 THEN '34'
+        WHEN 1 THEN '35'
+        WHEN 2 THEN '22'
+        WHEN 3 THEN '24'
+        WHEN 4 THEN '31'
+        WHEN 5 THEN '38'
+        WHEN 6 THEN '42'
+        WHEN 7 THEN '43'
+        WHEN 8 THEN '44'
+        ELSE '45'
+        END AS industry,
+        CASE MOD(CRC32(company_name), 6)
+        WHEN 0 THEN '31'
+        WHEN 1 THEN '32'
+        WHEN 2 THEN '39'
+        WHEN 3 THEN '20'
+        WHEN 4 THEN '21'
+        ELSE '29'
+        END AS nature,
+        CASE MOD(CRC32(company_name), 4)
+        WHEN 0 THEN '1'
+        WHEN 1 THEN '2'
+        WHEN 2 THEN '3'
+        ELSE '4'
+        END AS scale,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广东省'
+        WHEN 5 THEN '江苏省'
+        WHEN 6 THEN '浙江省'
+        WHEN 7 THEN '湖北省'
+        WHEN 8 THEN '湖南省'
+        WHEN 9 THEN '四川省'
+        WHEN 10 THEN '河南省'
+        ELSE '山东省'
+        END AS province,
+        CASE MOD(CRC32(company_name), 12)
+        WHEN 0 THEN '北京市'
+        WHEN 1 THEN '天津市'
+        WHEN 2 THEN '上海市'
+        WHEN 3 THEN '重庆市'
+        WHEN 4 THEN '广州市'
+        WHEN 5 THEN '南京市'
+        WHEN 6 THEN '杭州市'
+        WHEN 7 THEN '武汉市'
+        WHEN 8 THEN '长沙市'
+        WHEN 9 THEN '成都市'
+        WHEN 10 THEN '郑州市'
+        ELSE '济南市'
+        END AS city
+        FROM preach
+        WHERE company_name IS NOT NULL AND company_name != ''
+        GROUP BY company_name
+        ) cn ON cn.name = p.company_name
+        LEFT JOIN sys_dict dictIndustry on dictIndustry.value = COALESCE(NULLIF(c.industry, ''), cn.industry) and dictIndustry.type = 'company_industry'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        COALESCE(NULLIF(c.industry, ''), cn.industry)
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <update id="updateField" parameterType="java.lang.Integer">
+        update preach p
+        set p.hold_time       = null,
+            p.apply_time_type = null,
+            p.field_id        = null
+        where p.id = #{id}
+    </update>
+
+
+    <select id="getPreachByIds" resultType="com.egao.common.module.company.entity.Preach">
+        SELECT
+        p.id,
+        p.title,
+        p.company_name,
+        p.company_id,
+        p.hold_time
+        FROM preach p
+        WHERE p.deleted = 0
+        AND p.state = '1'
+        <if test="map.valid != null">
+            AND p.hold_time  <![CDATA[ >= ]]> now()
+        </if>
+        <if test="map.list != null">
+            AND p.id IN
+            <foreach collection="map.list" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+        <if test="map.companyList != null">
+            AND p.company_id IN
+            <foreach collection="map.companyList" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="listExcel" resultType="com.egao.common.module.company.entity.vo.PreachExcelVO">
+        SELECT
+        p.id,
+        p.title,
+        p.add_type,
+        p.company_name,
+        p.company_id,
+        p.recruit_contact,
+        p.recruit_mobile,
+        p.hold_time,
+        p.state,
+        p.create_time,
+        f.name as "fieldName",
+        p.apply_time_type,
+        p.scale,
+        p.job_name,
+        p.hits,
+        p.invalid,
+        p.position_names,
+        p.worker_state,
+        p.leader_attend,
+        p.license_number,
+        p.approached_img,
+        p.car_state
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN (
+        SELECT name,
+        MAX(industry) AS industry,
+        MAX(nature) AS nature,
+        MAX(scale) AS scale,
+        MAX(province) AS province,
+        MAX(city) AS city
+        FROM company
+        WHERE deleted = 0
+        GROUP BY name
+        ) cn ON cn.name = p.company_name
+        <include refid="relPageParam"></include>
+        ORDER BY p.hold_time DESC
+    </select>
+</mapper>

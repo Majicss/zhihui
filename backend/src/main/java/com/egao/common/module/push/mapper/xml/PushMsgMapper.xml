@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.push.mapper.PushMsgMapper">
+
+    <insert id="batchInsert">
+        INSERT INTO push_msg(
+            company_flag,
+            admin_flag,
+            student_id,
+            type,
+            matching,
+            business_id,
+            company_id,
+            title,
+            business_date,
+            push_type,
+            push_content,
+            success_flag,
+            xh,
+            year_id,
+            position_matching
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+        (
+            #{item.companyFlag},
+            #{item.adminFlag},
+            #{item.studentId},
+            #{item.type},
+            #{item.matching},
+            #{item.businessId},
+            #{item.companyId},
+            #{item.title},
+            #{item.businessDate},
+            #{item.pushType},
+            #{item.pushContent},
+            #{item.successFlag},
+            #{item.xh},
+            #{item.yearId},
+            #{item.positionMatching}
+        )
+        </foreach>
+    </insert>
+
+    <insert id="batchInsertAbility">
+        INSERT INTO push_msg(
+        company_flag,
+        admin_flag,
+        student_id,
+        type,
+        matching,
+        business_id,
+        company_id,
+        title,
+        business_date,
+        push_type,
+        push_content,
+        success_flag,
+        xh,
+        year_id,
+        ability_flag,
+        position_matching
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.companyFlag},
+            #{item.adminFlag},
+            #{item.studentId},
+            #{item.type},
+            #{item.matching},
+            #{item.businessId},
+            #{item.companyId},
+            #{item.title},
+            #{item.businessDate},
+            #{item.pushType},
+            #{item.pushContent},
+            #{item.successFlag},
+            #{item.xh},
+            #{item.yearId},
+            #{item.abilityFlag},
+            #{item.positionMatching}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="batchImport">
+        INSERT INTO push_msg(
+        company_flag,
+        admin_flag,
+        student_id,
+        type,
+        matching,
+        business_id,
+        company_id,
+        title,
+        business_date,
+        push_type,
+        push_content,
+        success_flag,
+        xh,
+        cid,
+        bid,
+        old_id,
+        read_flag,
+        read_date,
+        resume_flag,
+        resume_date,
+        resume_file,
+        create_time,
+        update_time,
+        year_id,
+        position_matching
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.companyFlag},
+            #{item.adminFlag},
+            #{item.studentId},
+            #{item.type},
+            #{item.matching},
+            #{item.businessId},
+            #{item.companyId},
+            #{item.title},
+            #{item.businessDate},
+            #{item.pushType},
+            #{item.pushContent},
+            #{item.successFlag},
+            #{item.xh},
+            #{item.cid},
+            #{item.bid},
+            #{item.oldId},
+            #{item.readFlag},
+            #{item.readDate},
+            #{item.resumeFlag},
+            #{item.resumeDate},
+            #{item.resumeFile},
+            #{item.createTime},
+            #{item.updateTime},
+            #{item.yearId},
+            #{item.positionMatching}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="dynamicInsert">
+        INSERT INTO ${tableName} (
+            company_flag, admin_flag, type, matching, title, business_date, push_type, push_date, push_content,
+            position_matching, read_date, resume_date, resume_file, student_id, business_id,
+            company_id, cid, bid, xh, year_id, old_id, success_flag, ability_flag
+        )
+        VALUES (
+                   #{msg.companyFlag}, #{msg.adminFlag}, #{msg.type}, #{msg.matching}, #{msg.title}, #{msg.businessDate}, #{msg.pushType},
+                   #{msg.pushDate}, #{msg.pushContent}, #{msg.positionMatching}, #{msg.readDate},
+                   #{msg.resumeDate}, #{msg.resumeFile}, #{msg.studentId}, #{msg.businessId}, #{msg.companyId}, #{msg.cid}, #{msg.bid}, #{msg.xh}, #{msg.yearId}, #{msg.oldId}, #{msg.successFlag}, #{msg.abilityFlag}
+
+               )
+    </insert>
+
+    <update id="dynamicUpdate">
+        UPDATE ${tableName}
+        SET
+            admin_flag = #{msg.adminFlag},
+            push_content = #{msg.pushContent},
+            title = #{msg.title},
+            push_date = #{msg.pushDate},
+            business_date = #{msg.businessDate},
+            student_id = #{msg.studentId},
+            push_type = #{msg.pushType}
+        WHERE
+            id = #{msg.id}
+    </update>
+
+
+    <select id="findStudentListByBusinessId" resultType="com.egao.common.module.student.entity.vo.StudentPushVO">
+        SELECT
+            pm.id,
+            pm.student_id,
+            pm.company_id,
+            pm.xh,
+            pm.matching,
+            pm.ability_flag
+        FROM ${tableName} pm
+        WHERE
+            pm.deleted = 0
+            AND pm.push_type = '1'
+            AND pm.business_id = #{id}
+            AND pm.type = #{type}
+    </select>
+
+    <select id="listPreachStudentId" resultType="com.egao.common.module.student.entity.vo.StudentPushVO">
+        SELECT
+            pm.id,
+            pm.student_id,
+            pm.xh,
+            pm.matching
+        FROM ${tableName} pm
+        WHERE
+            pm.deleted = 0
+            AND pm.type in ('2', '3')
+            AND pm.admin_flag = '0'
+            AND pm.company_flag = '0'
+            AND pm.business_date &gt;= #{startDate}
+            AND pm.business_date &lt;= #{endDate}
+    </select>
+
+    <select id="initIndex" resultType="com.egao.common.module.push.entity.PushMsg">
+        SELECT
+            *
+        FROM
+            push_msg limit #{start}, #{end}
+    </select>
+
+    <select id="selectByStudentId" resultType="com.egao.common.module.student.entity.vo.StudentRecommendVO">
+        SELECT
+            pm.id,
+            case pm.type when '1' then '招聘信息' when '2' then '校内宣讲会' else '空中宣讲会' end typeName,
+            pm.business_date,
+            pm.business_id,
+            c.name as companyName,
+            pm.type,
+            pm.title
+        FROM
+            push_msg pm
+        LEFT JOIN company c ON pm.company_id = c.id
+        WHERE
+            pm.deleted = 0 AND pm.admin_flag = '0' AND pm.company_flag = '0' AND pm.business_date > now()
+            <if test="page != null and page.pageData != null and page.pageData.xh != null">
+                AND pm.xh = #{page.pageData.xh}
+            </if>
+        ORDER BY pm.matching desc
+    </select>
+
+    <select id="dynamicSelect" resultType="com.egao.common.module.push.entity.PushMsg">
+        SELECT
+            company_flag, admin_flag, type, matching, title, business_date, push_type, push_date, push_content,
+            position_matching, read_flag, read_date, resume_flag, resume_date, resume_file, student_id, business_id,
+            company_id, create_time, update_time, deleted, cid, bid, xh, year_id, old_id, success_flag, ability_flag
+        FROM ${tableName}
+        WHERE deleted = 0
+        <if test="msg.businessId != null">
+            AND business_id = #{msg.businessId}
+        </if>
+        <if test="msg.resumeFlag != null">
+            AND resume_flag = #{msg.resumeFlag}
+        </if>
+        <if test="msg.readFlag != null">
+            AND read_flag = #{msg.readFlag}
+        </if>
+        <if test="msg.type != null">
+            AND type = #{msg.type}
+        </if>
+    </select>
+
+    <select id="dynamicSelectCount" resultType="java.lang.Long">
+        SELECT count(*) FROM ${tableName} pm
+        left join student s on pm.student_id = s.id
+        WHERE s.deleted = '0' and pm.admin_flag = '0' and pm.company_flag = '0' and pm.deleted = '0'
+        <if test="param.degree != null">
+            AND s.degree = #{param.degree}
+        </if>
+        <if test="param.readFlag != null">
+            AND pm.read_flag = #{param.readFlag}
+        </if>
+        <if test="param.resumeFlag != null">
+            AND pm.resume_flag = #{param.resumeFlag}
+        </if>
+    </select>
+
+    <select id="dynamicCollegeCount" resultType="com.egao.common.module.push.vo.CollegeCountVO">
+        SELECT sc.name AS collegeName, COUNT(*) AS msgCount
+        FROM ${tableName} pm
+        LEFT JOIN student s ON s.id = pm.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        WHERE pm.deleted = 0 AND pm.admin_flag = '0' AND pm.company_flag = '0'
+        AND s.deleted = 0
+        GROUP BY sc.name;
+    </select>
+
+    <select id="dynamicCollegeReadCount" resultType="com.egao.common.module.push.vo.CollegeCountVO">
+        SELECT sc.name AS collegeName, COUNT(*) AS readCount
+        FROM ${tableName} pm
+        LEFT JOIN student s ON s.id = pm.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        WHERE pm.deleted = 0 AND pm.admin_flag = '0' AND pm.company_flag = '0'
+        AND pm.read_flag = #{param.readFlag}
+        AND s.deleted = 0
+        GROUP BY sc.name;
+    </select>
+
+    <select id="dynamicCollegeResumeCount" resultType="com.egao.common.module.push.vo.CollegeCountVO">
+        SELECT sc.name AS collegeName, COUNT(*) AS resumeCount
+        FROM ${tableName} pm
+        LEFT JOIN student s ON s.id = pm.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        WHERE pm.deleted = 0 AND pm.admin_flag = '0' AND pm.company_flag = '0'
+        AND pm.resume_flag = #{param.resumeFlag}
+        AND s.deleted = 0
+        GROUP BY sc.name;
+    </select>
+
+    <!-- 单位需要推，管理员没有推就是需要推送的数据 -->
+    <select id="getAllPushMsg" resultType="com.egao.common.module.push.entity.PushMsg">
+        SELECT *
+        FROM ${tableName} pm
+        WHERE pm.push_type = 1 and pm.company_flag = 0 and deleted = 0
+    </select>
+
+    <select id="aggregateStudentPushStatsInTable" resultType="java.util.HashMap">
+        SELECT
+            COUNT(*) AS total,
+            IFNULL(SUM(CASE WHEN read_flag = '0' THEN 1 ELSE 0 END), 0) AS read_cnt,
+            IFNULL(SUM(CASE WHEN resume_flag = '0' THEN 1 ELSE 0 END), 0) AS resume_cnt
+        FROM ${tableName}
+        WHERE IFNULL(deleted, 0) = 0
+          AND student_id = #{studentId}
+          AND TRIM(IFNULL(company_flag, '')) = #{companyFlag}
+          AND TRIM(IFNULL(admin_flag, '')) = #{adminFlag}
+    </select>
+
+    <select id="aggregateStudentPushStatsInTableRelaxed" resultType="java.util.HashMap">
+        SELECT
+            COUNT(*) AS total,
+            IFNULL(SUM(CASE WHEN read_flag = '0' THEN 1 ELSE 0 END), 0) AS read_cnt,
+            IFNULL(SUM(CASE WHEN resume_flag = '0' THEN 1 ELSE 0 END), 0) AS resume_cnt
+        FROM ${tableName}
+        WHERE IFNULL(deleted, 0) = 0
+          AND student_id = #{studentId}
+    </select>
+
+    <select id="listPushMsgPhysicalTableNames" resultType="java.lang.String">
+        SELECT TABLE_NAME
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND (TABLE_NAME = 'push_msg' OR TABLE_NAME REGEXP '^push_msg_[0-9]+$')
+        ORDER BY TABLE_NAME
+    </select>
+
+</mapper>

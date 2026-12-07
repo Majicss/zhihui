@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cooperative.mapper.CooperativeProjectActivityStudentMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectActivityStudentListVO">
+        SELECT
+        cpas.id,
+        cpas.state,
+        cpas.state_date,
+        cpas.cancel,
+        cpas.cancel_date,
+        cpas.sign,
+        cpas.sign_date,
+        sc.name collegeName,
+        sm.name majorName,
+        s.xh,
+        s.xm
+        FROM cooperative_project_activity_student cpas
+        LEFT JOIN student s ON s.id = cpas.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        LEFT JOIN sys_major sm ON sm.code = s.major_code AND sm.college_code = s.college_code
+        WHERE cpas.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.cooperativeProjectId != null">
+                AND cpas.cooperative_project_id = #{page.pageData.cooperativeProjectId}
+            </if>
+            <if test="page.pageData.cooperativeProjectActivityId != null">
+                AND cpas.cooperative_project_activity_id = #{page.pageData.cooperativeProjectActivityId}
+            </if>
+            <if test="page.pageData.studentId != null">
+                AND cpas.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.state != null">
+                AND cpas.state = #{page.pageData.state}
+            </if>
+            <if test="page.pageData.sign != null">
+                AND cpas.sign = #{page.pageData.sign}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%',#{page.pageData.xh},'%') OR s.xm LIKE CONCAT('%',#{page.pageData.xh},'%'))
+            </if>
+        </if>
+        ORDER BY cpas.create_time DESC
+    </select>
+
+
+    <select id="listActivityPage" resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectActivityStudentListVO">
+        SELECT
+        cpas.id,
+        cpas.state,
+        cpas.state_date,
+        cpas.cancel,
+        cpas.cancel_date,
+        cpas.sign,
+        cpas.sign_date,
+        cpa.id activityId,
+        cpa.title activityTitle,
+        cp.id projectId,
+        cp.title projectTitle
+        FROM cooperative_project_activity_student cpas
+        LEFT JOIN cooperative_project_activity cpa ON cpa.id = cpas.cooperative_project_activity_id
+        LEFT JOIN cooperative_project cp ON cp.id = cpas.cooperative_project_id
+        WHERE cpas.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.cooperativeProjectId != null">
+                AND cpas.cooperative_project_id = #{page.pageData.cooperativeProjectId}
+            </if>
+            <if test="page.pageData.cooperativeProjectActivityId != null">
+                AND cpas.cooperative_project_activity_id = #{page.pageData.cooperativeProjectActivityId}
+            </if>
+            <if test="page.pageData.studentId != null">
+                AND cpas.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.state != null">
+                AND cpas.state = #{page.pageData.state}
+            </if>
+            <if test="page.pageData.sign != null">
+                AND cpas.sign = #{page.pageData.sign}
+            </if>
+            <if test="page.pageData.activityTitle != null">
+                AND cpa.title LIKE CONCAT('%', #{page.pageData.activityTitle}, '%')
+            </if>
+            <if test="page.pageData.projectTitle != null">
+                AND cp.title LIKE CONCAT('%', #{page.pageData.projectTitle}, '%')
+            </if>
+        </if>
+        ORDER BY cpas.create_time DESC
+    </select>
+
+</mapper>

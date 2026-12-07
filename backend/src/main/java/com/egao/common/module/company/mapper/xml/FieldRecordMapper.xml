@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.FieldRecordMapper">
+
+
+    <select id="listRecord" resultType="com.egao.common.module.company.entity.vo.FieldRecordFormVO">
+        SELECT
+        f.*
+        FROM
+        field_record f
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND f.deleted = 0
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND f.start_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND f.start_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <select id="queryDayListRecord" resultType="com.egao.common.module.company.entity.vo.FieldRecordFormVO">
+        SELECT
+        f.*,
+        p.title
+        FROM
+        field_record f
+        LEFT JOIN preach p ON p.id = f.business_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND f.deleted = 0
+                </if>
+                <if test="page.pageData.currentTimeStart!=null">
+                    AND f.start_time &gt;= #{page.pageData.currentTimeStart}
+                </if>
+                <if test="page.pageData.currentTimeEnd!=null">
+                    AND f.end_time &lt;= #{page.pageData.currentTimeEnd}
+                </if>
+            </if>
+            AND f.start_date = #{page.pageData.day}
+        </where>
+    </select>
+
+</mapper>

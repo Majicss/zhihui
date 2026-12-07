@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.dispatch.mapper.DispatchMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.dispatch.entity.Dispatch">
+        SELECT
+        d.*,
+        sc.name AS "collegeName",
+        s.xm AS "studentName",
+        s.xh
+        FROM
+        dispatch d
+        LEFT JOIN student s ON d.student_id = s.id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        where d.deleted = 0
+        <if test="page != null and page.pageData != null">
+          <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.xm != null">
+                AND (
+                s.xm like CONCAT('%',#{page.pageData.xm},'%')
+                OR s.xh like CONCAT('%',#{page.pageData.xm},'%')
+                )
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.jobState != null">
+                AND d.job_state = #{page.pageData.jobState}
+            </if>
+            <if test="page.pageData.jobCategory != null">
+                AND d.job_category = #{page.pageData.jobCategory}
+            </if>
+            <if test="page.pageData.byqxdm != null">
+                AND d.byqxdm = #{page.pageData.byqxdm}
+            </if>
+            <if test="page.pageData.bdzqflbdm != null">
+                AND d.bdzqflbdm = #{page.pageData.bdzqflbdm}
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND d.company_name like CONCAT('%',#{page.pageData.companyName},'%')
+            </if>
+            <if test="page.pageData.xzqh != null">
+                AND d.xzqh like CONCAT('%',#{page.pageData.xzqh},'%')
+            </if>
+        </if>
+    </select>
+
+    <select id="selectAllJobStates" resultType="java.lang.String">
+        SELECT DISTINCT job_state FROM dispatch
+    </select>
+
+    <select id="selectAllJobCategories" resultType="java.lang.String">
+        SELECT DISTINCT job_category FROM dispatch
+    </select>
+
+</mapper>

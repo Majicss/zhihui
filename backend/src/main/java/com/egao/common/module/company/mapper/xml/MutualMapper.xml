@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.MutualMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.MutualListVO">
+        SELECT
+        m.id,
+        m.title,
+        m.field_name,
+        m.start_time,
+        m.end_time,
+        m.time_type,
+        m.open_flag,
+        m.company_number,
+        m.create_time,
+        (select count(*) from mutual_apply ma1 where ma1.mutual_id = m.id and ma1.state = '0' and ma1.invalid = 0 and
+        ma1.deleted = 0) as "checkNumber",
+        (select count(*) from mutual_apply ma2 where ma2.mutual_id = m.id and ma2.state = '1' and ma2.invalid = 0 and
+        ma2.deleted = 0) as "passNumber",
+        (select count(*) from mutual_apply ma3 where ma3.mutual_id = m.id and ma3.state = '2' and ma3.invalid = 0 and
+        ma3.deleted = 0) as "failedNumber",
+        (select count(*) from mutual_apply ma4 where ma4.mutual_id = m.id and ma4.invalid = 1 and ma4.deleted = 0) as
+        "cancelNumber"
+        FROM
+        mutual m
+        <include refid="relPageParam"></include>
+        ORDER BY m.create_time DESC
+    </select>
+
+    <sql id="relPageParam">
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND m.deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND m.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.fieldName != null">
+                    AND m.field_name LIKE CONCAT('%', #{page.pageData.fieldName}, '%')
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND m.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND m.start_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND m.start_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="queryApply" resultType="com.egao.common.module.company.entity.vo.MutualApplyListVO">
+        SELECT
+        ma.*,
+        c.name as "companyName",
+        dictNature.label AS "nature",
+        c.contact_name,
+        c.contact_mobile,
+        c.id companyId,
+        c.content companyContent,
+        u.username username
+        FROM
+        mutual_apply ma
+        LEFT JOIN company c on ma.company_id = c.id
+        LEFT JOIN sys_user u ON u.user_id = c.user_id
+        LEFT JOIN sys_dict dictNature on dictNature.value = c.nature and dictNature.type = 'company_nature'
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND ma.deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND ma.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.id != null">
+                    AND ma.mutual_id = #{page.pageData.id}
+                </if>
+                <if test="page.pageData.state != null">
+                    AND ma.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.invalid != null">
+                    AND ma.invalid = #{page.pageData.invalid}
+                </if>
+            </if>
+        </where>
+        ORDER BY ma.number_plate DESC
+    </select>
+
+    <select id="queryCancelApply" resultType="com.egao.common.module.company.entity.vo.MutualApplyListVO">
+        SELECT
+        ma.id,
+        m.title,
+        c.name as "companyName",
+        m.create_time,
+        m.field_name,
+        ma.recruit_contact,
+        ma.recruit_mobile,
+        ma.cancel_time
+        FROM
+        mutual_apply ma
+        LEFT JOIN company c on ma.company_id = c.id
+        LEFT JOIN mutual m on ma.mutual_id = m.id and m.deleted = 0
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND ma.deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND ma.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND c.name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+                </if>
+                <if test="page.pageData.id != null">
+                    AND ma.mutual_id = #{page.pageData.id}
+                </if>
+                <if test="page.pageData.state != null">
+                    AND ma.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.invalid != null">
+                    AND ma.invalid = #{page.pageData.invalid}
+                </if>
+            </if>
+        </where>
+        ORDER BY ma.number_plate DESC
+    </select>
+
+    <select id="initIndex" resultType="com.egao.common.module.company.entity.Mutual">
+        SELECT m.id,
+               m.title,
+               m.start_time as "createTime",
+               m.content,
+               m.company_name
+        FROM mutual m
+        WHERE m.deleted = 0
+        ORDER BY m.create_time limit #{start}, #{end}
+    </select>
+</mapper>

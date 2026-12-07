@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyOuterMutualMapper">
+    <select id="listPage" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        *
+        FROM
+        (
+        SELECT
+        om.id,
+        om.title,
+        om.organizer companyName,
+        om.hold_time,
+        om.hits,
+        CASE
+        WHEN om.hold_time > now() THEN 0
+        ELSE 1 END AS timeState,
+        om.hold_address
+        FROM
+        outer_mutual om
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND om.deleted = 0 AND om.hold_time IS NOT NULL
+            </if>
+            <if test="page.pageData.title != null">
+                AND om.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND om.organizer LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+            </if>
+            <if test="page.pageData.beginOfDay != null">
+                AND om.hold_time <![CDATA[ >= ]]> #{page.pageData.beginOfDay}
+            </if>
+            <if test="page.pageData.endOfDay != null">
+                AND om.hold_time <![CDATA[ <= ]]> #{page.pageData.endOfDay}
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND om.hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+        </where>
+        ORDER BY
+        om.hold_time <![CDATA[ <= ]]>  now(),
+        if(om.hold_time  <![CDATA[ <= ]]>  now() ,0,hold_time),
+        om.hold_time DESC
+        ) t
+        <where>
+            <if test="page.pageData.state != null">
+                AND t.timeState = #{page.pageData.state}
+            </if>
+        </where>
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        outer_mutual
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

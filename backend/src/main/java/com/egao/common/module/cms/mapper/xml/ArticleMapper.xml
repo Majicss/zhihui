@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cms.mapper.ArticleMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cms.entity.Article">
+        SELECT
+        ca.id id,
+        ca.title title,
+        cc.name categoryName,
+        ca.hits hits,
+        ca.top_flag topFlag,
+        ca.sort sort,
+        ca.img_url imgUrl,
+        ca.create_time createTime
+        FROM
+        cms_article ca
+        LEFT JOIN cms_category cc ON ca.category_id = cc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND ca.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND ca.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.categoryId != null">
+                AND ca.category_id = #{page.pageData.categoryId}
+            </if>
+            <if test="page.pageData.topFlag != null">
+                AND ca.top_flag = #{page.pageData.topFlag}
+            </if>
+        </where>
+        ORDER BY ca.top_flag DESC
+    </select>
+
+    <select id="initIndex" resultType="com.egao.common.module.cms.entity.Article">
+        SELECT
+            ca.id ,
+            ca.title ,
+            cc.name categoryName,
+            ca.category_id,
+            ca.content,
+            ca.create_time createTime
+        FROM
+            cms_article ca
+        LEFT JOIN cms_category cc ON ca.category_id = cc.id
+        WHERE
+            ca.deleted = 0
+        ORDER BY
+            ca.create_time limit #{start}, #{end}
+    </select>
+</mapper>

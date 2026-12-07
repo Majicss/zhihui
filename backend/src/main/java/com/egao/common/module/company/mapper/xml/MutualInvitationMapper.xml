@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.MutualInvitationMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.MutualInvitation">
+        SELECT
+        m.*,
+        CASE
+        WHEN m.start_time > now() THEN 0
+        ELSE 1 END AS timeState
+        FROM
+        mutual_invitation m
+        <include refid="relPageParam"></include>
+        ORDER BY m.create_time DESC
+    </select>
+
+    <sql id="relPageParam">
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND m.deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND m.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.fieldName != null">
+                    AND m.field_name LIKE CONCAT('%', #{page.pageData.fieldName}, '%')
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND m.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+                </if>
+                <if test="page.pageData.beginOfDay != null">
+                    AND m.start_time <![CDATA[ >= ]]> #{page.pageData.beginOfDay}
+                </if>
+                <if test="page.pageData.endOfDay != null">
+                    AND m.start_time <![CDATA[ <= ]]> #{page.pageData.endOfDay}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND m.start_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND m.start_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+</mapper>

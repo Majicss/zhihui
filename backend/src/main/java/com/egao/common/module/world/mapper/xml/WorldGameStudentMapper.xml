@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.world.mapper.WorldGameStudentMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.world.entity.WorldGameStudent">
+        SELECT
+        wgs.*,
+        wg.title title,
+        wg.start_time startTime,
+        wg.end_time endTime,
+        wg.close_time closeTime,
+        wg.address address,
+        s.xh,
+        s.xm,
+        xbDict.label xb,
+        c.name collegeName,
+        m.name majorName,
+        zzmmDict.label zzmm,
+        s.mobile mobile
+        FROM world_game_student wgs
+        LEFT JOIN world_game wg ON wg.id = wgs.world_game_id
+        LEFT JOIN student s ON s.id = wgs.student_id
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict xbDict ON xbDict.type = 'xb' AND xbDict.value = s.xb
+        LEFT JOIN sys_dict zzmmDict ON zzmmDict.type = 'zzmm' AND zzmmDict.value = s.zzmm
+        WHERE wgs.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.worldGameId != null">
+                AND wgs.world_game_id = #{page.pageData.worldGameId}
+            </if>
+            <if test="page.pageData.studentId != null">
+                AND wgs.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.state != null">
+                AND wgs.state = #{page.pageData.state}
+            </if>
+            <if test="page.pageData.gameState != null">
+                AND wgs.game_state = #{page.pageData.gameState}
+            </if>
+            <if test="page.pageData.prizeLevel != null">
+                AND wgs.prize_level = #{page.pageData.prizeLevel}
+            </if>
+            <if test="page.pageData.selectPrize">
+                AND wgs.prize_level IS NOT NULL
+                AND wgs.prize_level != ''
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (
+                s.xh LIKE CONCAT('%', #{page.pageData.xh}, '%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh}, '%')
+                )
+            </if>
+        </if>
+        ORDER BY wgs.create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.employment.mapper.EmploymentProcessMapper">
+
+    <select id="statistics" resultType="com.egao.common.module.employment.entity.EmploymentProcess">
+        SELECT
+        c.name collegeName,
+        ep.matter,
+        ep.measures,
+        ep.requirement,
+        SUM(ep.number) number
+        FROM employment_process ep
+        LEFT JOIN sys_college c ON c.id = ep.college_id
+        WHERE ep.deleted = 0
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND ep.start_time <![CDATA[ >= ]]> #{startTime}
+            AND ep.end_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+        GROUP BY ep.college_id, ep.matter
+        ORDER BY ep.sort ASC
+    </select>
+
+</mapper>

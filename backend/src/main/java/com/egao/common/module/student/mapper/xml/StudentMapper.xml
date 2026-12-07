@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentMapper">
+
+    <sql id="relPageParam">
+        <trim prefix="where" prefixOverrides="and|or">
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.yearId != null">
+                    AND s.year_id = #{page.pageData.yearId}
+                </if>
+                <if test="page.pageData.collegeCode != null">
+                    AND s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCodes != null and page.pageData.collegeCodes.size() > 0">
+                    AND s.college_code IN
+                    <foreach collection="page.pageData.collegeCodes" item="item" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </if>
+                <if test="page.pageData.majorCode != null">
+                    AND s.major_code = #{page.pageData.majorCode}
+                </if>
+                <if test="page.pageData.collegeUserId != null">
+                    AND s.college_user_id = #{page.pageData.collegeUserId}
+                </if>
+                <if test="page.pageData.xh != null">
+                    AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                    s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                    )
+                </if>
+                <if test="page.pageData.bjhm != null">
+                    AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+                </if>
+                <if test="page.pageData.xb != null">
+                    AND s.xb = #{page.pageData.xb}
+                </if>
+                <if test="page.pageData.xl != null">
+                    AND s.xl = #{page.pageData.xl}
+                </if>
+                <if test="page.pageData.degree != null">
+                    AND s.degree = #{page.pageData.degree}
+                </if>
+                <if test="page.pageData.xz != null">
+                    AND s.xz = #{page.pageData.xz}
+                </if>
+                <if test="page.pageData.xw != null">
+                    AND s.xw = #{page.pageData.xw}
+                </if>
+                <if test="page.pageData.xwlb != null">
+                    AND s.xwlb = #{page.pageData.xwlb}
+                </if>
+                <if test="page.pageData.pyfs != null">
+                    AND s.pyfs = #{page.pageData.pyfs}
+                </if>
+                <if test="page.pageData.syszd != null">
+                    AND s.syszd = #{page.pageData.syszd}
+                </if>
+                <if test="page.pageData.cxsydm != null">
+                    AND s.cxsydm = #{page.pageData.cxsydm}
+                </if>
+                <if test="page.pageData.xjzt != null">
+                    AND s.xjzt = #{page.pageData.xjzt}
+                </if>
+                <if test="page.pageData.delayState != null">
+                    AND s.delay_state = #{page.pageData.delayState}
+                </if>
+                <if test="page.pageData.questionnaireState != null">
+                    AND s.questionnaire_state = #{page.pageData.questionnaireState}
+                </if>
+                <if test="page.pageData.studentState != null">
+                    AND s.student_state = #{page.pageData.studentState}
+                </if>
+                <if test="page.pageData.collegeState != null">
+                    AND s.college_state = #{page.pageData.collegeState}
+                </if>
+                <if test="page.pageData.schoolState != null">
+                    AND s.school_state = #{page.pageData.schoolState}
+                </if>
+                <if test="page.pageData.inten != null">
+                    AND s.inten LIKE CONCAT('%', #{page.pageData.inten} ,'%')
+                </if>
+                <if test="page.pageData.intenName != null">
+                    AND CONCAT(',',s.inten_name,',') LIKE CONCAT('%,', #{page.pageData.intenName} ,',%')
+                </if>
+                <if test="page.pageData.deleted!=null">
+                    AND s.deleted = #{page.pageData.deleted}
+                </if>
+                <if test="page.pageData.knslb != null and page.pageData.knslb == 'y'.toString() ">
+                    AND s.knslb IS NOT NULL
+                    AND s.knslb != ''
+                    AND s.knslb != '0'
+                </if>
+                <if test="page.pageData.jzbfdxbz != null">
+                    AND s.jzbfdxbz = #{page.pageData.jzbfdxbz}
+                </if>
+                <if test="page.pageData.xxfs != null">
+                    AND s.xxfs = #{page.pageData.xxfs}
+                </if>
+                <if test="page.pageData.tks != null">
+                    AND s.tks = #{page.pageData.tks }
+                </if>
+                <if test="page.pageData.signFlag != null">
+                    AND s.sign_flag = #{page.pageData.signFlag }
+                </if>
+                <if test="page.pageData.deleted==null">
+                    AND s.deleted = 0
+                </if>
+
+                <if test="page.pageData.sxCountry != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND sx_country IN
+                    <foreach collection="page.pageData.sxCountry.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.sxSchool != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND sx_school IN
+                    <foreach collection="page.pageData.sxSchool.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.sxMajor != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND sx_major IN
+                    <foreach collection="page.pageData.sxMajor.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.kgType != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND kg_type IN
+                    <foreach collection="page.pageData.kgType.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.kgProvince != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND kg_province IN
+                    <foreach collection="page.pageData.kgProvince.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.kgCity != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND kg_city IN
+                    <foreach collection="page.pageData.kgCity.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.kySchool != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND ky_school IN
+                    <foreach collection="page.pageData.kySchool.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+                <if test="page.pageData.kyMajor != null">
+                    AND s.id IN (
+                    SELECT student_id FROM student_inten WHERE student_id = s.id AND ky_major IN
+                    <foreach collection="page.pageData.kyMajor.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+            </if>
+        </trim>
+    </sql>
+
+    <sql id="relStudentListVO">
+        SELECT
+        s.id,
+        s.year_id,
+        college.name collegeName,
+        major.name majorName,
+        s.bjhm,
+        s.xh,
+        s.xm,
+        s.xb,
+        dictLx.label xl,
+        s.xz,
+        dictXw.label xw,
+        dictXwlb.label xwlb,
+        dictPyfs.label pyfs,
+        s.directional_state,
+        dictSyszd.label syszd,
+        s.cxsydm,
+        s.xjzt,
+        s.delay_state,
+        s.questionnaire_state,
+        s.student_state,
+        s.college_state,
+        s.school_state,
+        s.sign_entry,
+        s.inten,
+        s.free_termination,
+        s.sign_flag
+        FROM student s
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        LEFT JOIN sys_dict dictLx ON dictLx.type = 'xl' AND dictLx.value = s.xl
+        LEFT JOIN sys_dict dictXw ON dictXw.type = 'xw' AND dictXw.value = s.xw
+        LEFT JOIN sys_dict dictXwlb ON dictXwlb.type = 'xwlb' AND dictXwlb.value = s.xwlb
+        LEFT JOIN sys_dict dictPyfs ON dictPyfs.type = 'pyfs' AND dictPyfs.value = s.pyfs
+        LEFT JOIN sys_dict dictSyszd ON dictSyszd.type = 'syszd' AND dictSyszd.value = s.syszd
+        <include refid="relPageParam"></include>
+    </sql>
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.vo.StudentListVO">
+        <include refid="relStudentListVO"></include>
+    </select>
+
+    <select id="listExcel" resultType="com.egao.common.module.student.entity.vo.StudentExcelVO">
+        SELECT
+        s.*,
+        si.zxwyyz,
+        si.zxjh,
+        si.yjfx,
+        si.fxxw,
+        si.fxzy,
+        si.hyzk,
+        si.dxhwpdw,
+        si.dx_dwzzjgdm,
+        si.dx_dwxz,
+        si.dx_dwhy,
+        si.dx_dwszd,
+        si.dx_dwlxr,
+        si.dx_dwlxdh,
+        si.jtdz,
+        si.jtyzbm,
+        si.jjlxr,
+        si.jjlxrdh,
+        si.bzkxl,
+        si.bzkcc,
+        si.bzkyxmc,
+        si.xyyj,
+        si.xylxr,
+        si.xylxdh,
+        si.ahtc,
+        si.grjn,
+        si.shsjjljrzqk,
+        si.hjjfbzpqk,
+        si.zykyhdhxshd,
+        si.dstjyj,
+        si.grzjhqzyj,
+        si.bz,
+        si.yxdq,
+        si.yxdwxz,
+        si.yxdwhy,
+        si.yxzwlb,
+        si.yxyx,
+        si.qq,
+        college.name collegeName,
+        major.name majorName
+        FROM student s
+        LEFT JOIN student_info si ON si.student_id = s.id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        <trim prefix="where" prefixOverrides="and|or">
+            <trim  prefixOverrides="where">
+                <include refid="relPageParam"></include>
+            </trim>
+            AND si.deleted = 0
+        </trim>
+    </select>
+
+    <select id="getDetail" resultType="com.egao.common.module.student.entity.vo.StudentFormVO">
+        SELECT s.*,
+               si.*,
+               si.id        studentInfoId,
+               college.name collegeName,
+               major.name   majorName
+        FROM student s
+                 LEFT JOIN student_info si ON si.student_id = s.id
+                 LEFT JOIN sys_college college ON college.code = s.college_code
+                 LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        WHERE s.id = #{id}
+          AND s.deleted = 0
+          AND si.deleted = 0 LIMIT 1
+    </select>
+
+    <select id="getStudentListByMajors" resultType="com.egao.common.module.student.entity.Student">
+        SELECT
+        s.xh,
+        s.id,
+        s.xl,
+        s.zzmm,
+        s.year_id,
+        s.inten_name,
+        s.inten_address,
+        s.inten_salary,
+        s.inten_nature,
+        s.inten_industry,
+        s.inten_scale
+        FROM student s
+        LEFT JOIN sys_major sm ON s.major_code = sm.code AND sm.college_code = s.college_code
+        WHERE
+        s.deleted = 0
+        AND (s.year_id = #{yearId} OR s.year_id = #{lastYearId})
+        AND s.inten LIKE CONCAT('%','求职','%')
+        <if test="majors != null">
+            AND sm.name IN
+            <foreach item="item" index="index" collection="majors" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.id
+    </select>
+
+    <select id="getAllStudent" resultType="com.egao.common.module.student.entity.vo.StudentFormVO">
+        SELECT s.id,
+               s.college_code,
+               sc.NAME   AS "collegeName",
+               s.year_id,
+               sm.`name` AS "majorName"
+        FROM student s
+                 LEFT JOIN sys_college sc ON sc.`code` = s.college_code
+                 LEFT JOIN sys_major sm ON sm.`code` = s.major_code AND sm.college_code = s.college_code
+        WHERE s.deleted = 0
+    </select>
+
+    <select id="listStudentTitle" resultType="com.egao.common.module.student.entity.vo.StudentTitleVO">
+        SELECT
+        s.id,
+        s.xm,
+        s.xh,
+        CONCAT(s.xh,'-',s.xm) title
+        FROM student s
+        WHERE s.deleted = 0
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="code" index="i" open="(" close=")" separator=",">
+                #{code}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getStudentListByAbility" resultType="com.egao.common.module.student.entity.Student">
+        SELECT
+        s.xh,
+        s.id,
+        s.xl
+        FROM student s
+        LEFT JOIN student_resume sr ON s.id = sr.student_id
+        WHERE
+        s.deleted = 0
+        <if test="map != null">
+            <if test="map.yearId != null">
+                AND s.year_id = #{map.yearId}
+            </if>
+            <if test="map.basicQuality != null">
+                AND sr.basic_quality = #{map.basicQuality}
+            </if>
+            <if test="map.majorAbility != null">
+                AND sr.major_ability = #{map.majorAbility}
+            </if>
+            <if test="map.basicAbility != null">
+                AND sr.basic_ability = #{map.basicAbility}
+            </if>
+            <if test="map.practiceAbility != null">
+                AND sr.practice_ability = #{map.practiceAbility}
+            </if>
+            <if test="map.organizeAbility != null">
+                AND sr.organize_ability = #{map.organizeAbility}
+            </if>
+            <if test="map.innovateAbility != null">
+                AND sr.innovate_ability = #{map.innovateAbility}
+            </if>
+            <if test="map.studyAbility != null">
+                AND sr.study_ability = #{map.studyAbility}
+            </if>
+        </if>
+    </select>
+
+    <select id="listSignStatusPage" resultType="com.egao.common.module.student.entity.vo.StudentSignStatusVO">
+        SELECT
+        s.id,
+        s.year_id,
+        s.sign_category,
+        c.name collegeName,
+        m.name majorName,
+        s.bjhm,
+        s.degree,
+        s.xl,
+        s.xh,
+        s.xm,
+        s.sign_status,
+        s.sign_status_label,
+        s.sign_status_content,
+        s.sign_status_province,
+        s.sign_status_province_two,
+        s.sign_status_industry,
+        s.sign_status_industry_two,
+        s.sign_status_continent,
+        s.sign_status_country,
+        s.sign_status_school,
+        s.sign_status_continent_code,
+        s.sign_status_country_code,
+        s.sign_status_school_code,
+        s.sign_status_msg
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        WHERE s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND s.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xb != null">
+                AND s.xb = #{page.pageData.xb}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.signStatus != null">
+                AND s.sign_status = #{page.pageData.signStatus}
+            </if>
+            <if test="page.pageData.signStatusLabel != null and page.pageData.signStatusLabel != ''">
+                <if test="page.pageData.signStatusLabel == '未登记'">
+                    AND (s.sign_status_label IS NULL OR s.sign_status_label = '')
+                </if>
+                <if test="page.pageData.signStatusLabel == '已登记'">
+                    AND (s.sign_status_label IS NOT NULL AND s.sign_status_label != '')
+                </if>
+                <if test="page.pageData.signStatusLabel != '未登记' and page.pageData.signStatusLabel != '已登记'">
+                    AND s.sign_status_label = #{page.pageData.signStatusLabel}
+                </if>
+            </if>
+        </if>
+        ORDER BY s.college_code ASC, s.major_code ASC, s.bjhm ASC, s.xh ASC
+    </select>
+
+    <select id="statisticsStudent" resultType="com.egao.common.module.student.entity.vo.StudentStatistics"
+            parameterType="java.lang.String">
+        SELECT
+        c.`name` 'collegeName',
+        COUNT(1) 'count',
+        COUNT(IF(s.questionnaire_state = '0', true, null)) 'questionnaire',
+        COUNT(IF(s.inten LIKE concat('%','求职','%'), true, null)) 'questionnaireQz',
+        COUNT(IF(s.inten LIKE concat('%','升学(出国出境)','%'), true, null)) 'questionnaireSx',
+        COUNT(IF(s.inten LIKE concat('%','考公','%'), true, null)) 'questionnaireKg',
+        COUNT(IF(s.inten LIKE concat('%','考研','%'), true, null)) 'questionnaireKy',
+        COUNT(IF(s.student_state = '0', true, null)) 'student',
+        COUNT(IF(s.college_state = '0', true, null)) 'college'
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE s.deleted = 0
+        AND s.year_id = #{yearId}
+        GROUP BY s.college_code
+        ORDER BY c.code ASC
+    </select>
+
+    <select id="collegeStatisticsStudent" resultType="com.egao.common.module.student.entity.vo.StudentStatistics"
+            parameterType="java.lang.String">
+        SELECT
+            c.`name` 'collegeName',
+                COUNT(1) 'count',
+                COUNT(IF(s.questionnaire_state = '0', true, null)) 'questionnaire',
+                COUNT(IF(s.inten LIKE concat('%','求职','%'), true, null)) 'questionnaireQz',
+                COUNT(IF(s.inten LIKE concat('%','升学(出国出境)','%'), true, null)) 'questionnaireSx',
+                COUNT(IF(s.inten LIKE concat('%','考公','%'), true, null)) 'questionnaireKg',
+                COUNT(IF(s.inten LIKE concat('%','考研','%'), true, null)) 'questionnaireKy',
+                COUNT(IF(s.student_state = '0', true, null)) 'student',
+                COUNT(IF(s.college_state = '0', true, null)) 'college'
+        FROM student s
+                 LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE s.deleted = 0
+          AND s.year_id = #{yearId}
+            <if test="collegeCode != null or secCollegeCode != null">
+                AND (
+                <if test="collegeCode != null">
+                    s.college_code = #{collegeCode}
+                </if>
+                <if test="collegeCode != null and secCollegeCode != null">
+                    OR
+                </if>
+                <if test="secCollegeCode != null">
+                    s.college_code = #{secCollegeCode}
+                </if>
+                )
+            </if>
+        GROUP BY s.college_code
+        ORDER BY c.code ASC
+    </select>
+
+    <select id="collegeStudentCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        c.code collegeCode,
+        c.name collegeName,
+        r.rate5 collegeRate5,
+        r.rate8 collegeRate8,
+        COUNT(1) studentCount
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code AND c.deleted = 0
+        LEFT JOIN sys_college_rate r ON r.college_id = c.id AND r.year_id = #{yearId} AND r.deleted = 0
+        WHERE s.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND s.year_id = #{yearId}
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        <if test="tks != null">
+            AND s.tks = #{tks}
+        </if>
+        GROUP BY s.college_code
+        ORDER BY c.sort ASC
+    </select>
+
+    <select id="majorStudentCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        c.code collegeCode,
+        c.name collegeName,
+        c.sort collegeSort,
+        m.code majorCode,
+        m.name majorName,
+        COUNT(1) studentCount
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code AND c.deleted = 0
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        WHERE s.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND s.year_id = #{yearId}
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        <if test="xl == '5'.toString()">
+            AND s.xl = '31'
+        </if>
+        <if test="xl == '6'.toString()">
+            AND s.xl = '25'
+        </if>
+        GROUP BY s.college_code, s.major_code
+        ORDER BY c.sort ASC, m.code ASC
+    </select>
+
+    <select id="mzStudentCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        s.mz,
+        COUNT(1) studentCount
+        FROM student s
+        WHERE s.deleted = 0
+        AND s.mz != '01'
+        AND s.year_id = #{yearId}
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        <if test="tks != null">
+            AND s.tks = #{tks}
+        </if>
+        GROUP BY s.mz
+        ORDER BY s.mz ASC
+    </select>
+
+    <select id="studentCollegeList" resultType="com.egao.common.module.student.entity.vo.StudentCollegeVO">
+        SELECT c.code   collegeCode,
+               c.name   collegeName,
+               COUNT(1) studentCount
+        FROM student s
+                 LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE s.deleted = 0
+          AND s.year_id = #{yearId}
+        GROUP BY s.college_code
+        ORDER BY c.sort ASC
+    </select>
+
+    <select id="exportJob" resultType="com.egao.common.module.student.entity.vo.StudentExcelVO">
+        SELECT
+        s.id,
+        s.year_id,
+        c.name collegeName,
+        m.name majorName,
+        s.xh,
+        s.xm,
+        s.xb,
+        s.xl,
+        s.inten_name,
+        s.inten_address,
+        s.inten_salary,
+        s.inten_nature,
+        s.inten_industry,
+        s.inten_scale
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        <include refid="relPageParam"></include>
+        ORDER BY s.xh ASC
+    </select>
+
+    <select id="exportGone" resultType="com.egao.common.module.student.entity.StudentInten">
+        SELECT
+        s.year_id yearId,
+        sc.`name` collegeName,
+        m.name majorName,
+        s.xh xh,
+        s.xm xm,
+        s.xb xb,
+        s.xl xl,
+        si.inten inten,
+        qsz.`name` sxContinentLabel,
+        qsg.`name` sxCountryLabel,
+        qsx.`name` sxSchoolLabel,
+        si.sx_major sxMajor,
+        si.kg_type kgType,
+        si.kg_province kgProvince,
+        si.kg_city kgCity,
+        si.ky_school kySchool,
+        si.ky_major kyMajor
+        FROM student_inten si
+        LEFT JOIN student s ON s.id = si.student_id
+        LEFT JOIN sys_college sc ON sc.`code` = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_qs_school qsz ON qsz.id = si.sx_continent
+        LEFT JOIN sys_qs_school qsg ON qsg.id = si.sx_country
+        LEFT JOIN sys_qs_school qsx ON qsx.id = si.sx_school
+        <include refid="relPageParam"></include>
+        AND si.deleted = 0
+        ORDER BY s.xh ASC, si.sort ASC
+    </select>
+
+    <select id="collegeGraduatesCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        s.college_code collegeCode,
+        COUNT(1) studentCount
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code AND c.deleted = 0
+        WHERE s.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        <if test="data.yearId != null">
+            AND s.year_id = #{data.yearId}
+        </if>
+        <if test="data.collegeCodes != null and data.collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="data.collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        GROUP BY s.college_code
+    </select>
+
+</mapper>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.CompanyCheckRecordMapper">
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.CompanyCheckRecordListVO">
+        SELECT
+            c.state,
+            c.id,
+            c.state_content,
+            c.create_time,
+            s.`name` AS "checkName"
+        FROM
+            company_check_record c
+        LEFT JOIN sys_user s ON c.check_user_id = s.user_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND c.deleted = 0
+                </if>
+                <if test="page.pageData.type != null">
+                    AND c.type = #{page.pageData.type}
+                </if>
+                <if test="page.pageData.businessId != null">
+                    AND c.business_id = #{page.pageData.businessId}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.counsel.mapper.CounselTeacherMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.counsel.entity.CounselTeacher">
+        SELECT
+        ct.*
+        FROM Counsel_teacher ct
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND ct.deleted = 0
+                </if>
+                <if test="page.pageData.name != null">
+                    AND ct.name LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+            </if>
+        </where>
+    </select>
+
+</mapper>

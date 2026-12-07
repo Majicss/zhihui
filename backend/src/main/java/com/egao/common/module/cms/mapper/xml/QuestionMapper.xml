@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cms.mapper.QuestionMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cms.entity.Question">
+        SELECT
+        *
+        FROM
+        cms_question cq
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND cq.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND cq.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.type != null">
+                AND cq.type = #{page.pageData.type}
+            </if>
+        </where>
+        ORDER BY cq.sort ASC
+    </select>
+</mapper>

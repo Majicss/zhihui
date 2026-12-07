@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.PreachCloudMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.PreachCloudListVO">
+        SELECT
+        p.id,
+        p.title,
+        p.company_name,
+        case
+        when p.hold_time > now() then '0'
+        else '1' end as expire,
+        p.hold_time,
+        p.hold_url,
+        p.job_name,
+        p.position_names,
+        p.majors,
+        p.number,
+        p.hits,
+        p.invalid,
+        p.deleted,
+        p.state,
+        p.education,
+        p.create_time
+        FROM
+        preach_cloud p
+        <include refid="relPageParam"></include>
+        ORDER BY p.create_time DESC
+    </select>
+
+    <sql id="relPageParam">
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND p.deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND p.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND p.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+                </if>
+                <if test="page.pageData.invalid != null">
+                    AND p.invalid = #{page.pageData.invalid}
+                </if>
+                <if test="page.pageData.type != null">
+                    AND p.type = #{page.pageData.type}
+                </if>
+                <if test="page.pageData.state != null">
+                    AND p.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.companyId != null">
+                    AND p.company_id = #{page.pageData.companyId}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND p.hold_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND p.hold_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="initIndex" resultType="com.egao.common.module.company.entity.PreachCloud">
+        SELECT p.id,
+               p.title,
+               p.majors,
+               p.education,
+               p.position_names,
+               p.hold_time,
+               p.content,
+               p.hold_url as "holdAddress"
+        FROM preach_cloud p
+        WHERE p.state = '1'
+          AND p.invalid = 0
+          AND p.deleted = 0
+        ORDER BY p.create_time
+        limit #{start}, #{end}
+    </select>
+
+    <select id="countTotal" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) as "total"
+        FROM
+        preach_cloud p
+        LEFT JOIN company c on p.company_id = c.id
+        <include refid="relPageParam"></include>
+    </select>
+
+    <select id="countProvince" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        c.province as "name"
+        FROM
+        preach_cloud p
+        LEFT JOIN company c on p.company_id = c.id
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.province
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countNature" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictNature.label AS "name"
+        FROM
+        preach_cloud p
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN sys_dict dictNature ON dictNature.VALUE = c.nature AND dictNature.type = 'company_nature'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.nature
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countScale" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictScale.label AS "name"
+        FROM
+        preach_cloud p
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN sys_dict dictScale ON dictScale.VALUE= c.scale AND dictScale.type = 'company_scale'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.scale
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countIndustry" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictIndustry.label AS "name"
+        FROM
+        preach_cloud p
+        LEFT JOIN company c on p.company_id = c.id
+        LEFT JOIN sys_dict dictIndustry on dictIndustry.value = c.industry and dictIndustry.type = 'company_industry'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.industry
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="getPreachCloudByIds" resultType="com.egao.common.module.company.entity.PreachCloud">
+        SELECT
+        p.id,
+        p.title,
+        p.company_name,
+        p.company_id,
+        p.hold_time
+        FROM preach_cloud p
+        WHERE p.deleted = 0
+        AND p.state = '1'
+        <if test="map.valid != null">
+            AND p.hold_time  <![CDATA[ >= ]]> now()
+        </if>
+        <if test="map.list != null">
+            AND p.id IN
+            <foreach collection="map.list" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+        <if test="map.companyList != null">
+            AND p.company_id IN
+            <foreach collection="map.companyList" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="listExcel" resultType="com.egao.common.module.company.entity.vo.PreachCloudExcelVO">
+        SELECT
+        p.title,
+        p.company_name,
+        p.hold_time,
+        p.hold_url
+        FROM
+        preach_cloud p
+        <include refid="relPageParam"></include>
+        ORDER BY p.hold_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentRecordMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.StudentRecord">
+        SELECT
+        sr.*,
+        su.name username
+        FROM student_record sr
+        LEFT JOIN sys_user su ON su.user_id = sr.user_id
+        WHERE sr.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.studentId != null">
+                AND sr.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.type != null">
+                AND sr.type = #{page.pageData.type}
+            </if>
+        </if>
+    </select>
+
+</mapper>

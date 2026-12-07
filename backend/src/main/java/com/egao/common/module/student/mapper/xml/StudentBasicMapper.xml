@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentBasicMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.StudentBasic">
+        SELECT
+        sb.*,
+        s.xh,
+        s.xm,
+        s.mobile phoneNumber,
+        s.email,
+        college.name collegeName,
+        major.name majorName,
+        d.label as basicServiceTypeName,
+        rd_province.name as provinceName,
+        rd_city.name as cityName
+        FROM student_basic sb
+        LEFT JOIN student s ON s.id = sb.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        LEFT JOIN sys_dict d on sb.basic_service_type = d.value and d.type='approval_status'
+        LEFT JOIN region_dict rd_province ON sb.province_id = rd_province.id AND rd_province.type = 0
+        LEFT JOIN region_dict rd_city ON sb.city_id = rd_city.id AND rd_city.type = 1
+        WHERE sb.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.basicServiceType != null">
+                AND sb.basic_service_type = #{page.pageData.basicServiceType}
+            </if>
+            <if test="page.pageData.westernFlag != null">
+                AND sb.western_flag = #{page.pageData.westernFlag}
+            </if>
+            <if test="page.pageData.state != null">
+                AND sb.state = #{page.pageData.state}
+            </if>
+            <if test="page.pageData.contractingUnit != null">
+                AND sb.contracting_unit LIKE CONCAT('%', #{page.pageData.contractingUnit} ,'%')
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+            </if>
+            <if test="page.pageData.xm != null">
+                AND s.xm LIKE CONCAT('%', #{page.pageData.xm} ,'%')
+            </if>
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="BasicDetailSchool" resultType="com.egao.common.module.student.entity.StudentBasic">
+        SELECT sb.*,
+               stu.xh,
+               stu.xm,
+               stu.collegeName,
+               stu.majorName,
+               d.label    as basicServiceTypeName,
+               stu.mobile as phoneNumber,
+               stu.email,
+               stu.qq     as qqNumber,
+               rd_province.name as provinceName,
+               rd_city.name as cityName
+        FROM student_basic sb
+                 LEFT JOIN (select s.id,
+                                   s.xh,
+                                   s.xm,
+                                   s.mobile,
+                                   s.email,
+                                   info.qq,
+                                   college.name as collegeName,
+                                   major.name   as majorName
+                            from student s
+                                     LEFT JOIN sys_college college ON college.code = s.college_code
+                                     LEFT JOIN sys_major major
+                                               ON major.code = s.major_code AND major.college_code = s.college_code
+                                     left JOIN student_info info on s.id = info.student_id
+        ) stu ON sb.student_id = stu.id
+                 LEFT JOIN sys_dict d on sb.basic_service_type = d.value and d.type = 'approval_status'
+                 LEFT JOIN region_dict rd_province ON sb.province_id = rd_province.id AND rd_province.type = 0
+                 LEFT JOIN region_dict rd_city ON sb.city_id = rd_city.id AND rd_city.type = 1
+        where sb.id = #{id}
+    </select>
+
+    <!-- 查询所有省份 -->
+    <select id="SelectProvinces" resultType="com.egao.common.module.student.entity.RegionDict">
+        SELECT
+            id,
+            parent_id as parentId,
+            name,
+            type
+        FROM region_dict
+        WHERE type = 0
+        ORDER BY id
+    </select>
+
+    <!-- 根据省份ID查询下属城市 -->
+    <select id="SelectCitiesByProvince" resultType="com.egao.common.module.student.entity.RegionDict">
+        SELECT
+            id,
+            parent_id as parentId,
+            name,
+            type
+        FROM region_dict
+        WHERE type = 1 AND parent_id = #{provinceId}
+        ORDER BY id
+    </select>
+
+    <select id="validateCityProvince" resultType="Boolean">
+        SELECT COUNT(1) > 0
+        FROM region_dict
+        WHERE id = #{cityId}
+        AND parent_id = #{provinceId}
+        AND type = 1
+    </select>
+
+</mapper>

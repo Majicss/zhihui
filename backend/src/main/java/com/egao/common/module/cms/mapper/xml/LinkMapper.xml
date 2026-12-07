@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cms.mapper.LinkMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cms.entity.Link">
+        SELECT
+        *
+        FROM
+        cms_link
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.type != null">
+                    AND type = #{page.pageData.type}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

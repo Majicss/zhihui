@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.system.mapper.DictMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.system.entity.Dict">
+        SELECT
+        *
+        FROM sys_dict
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND deleted = 0
+                </if>
+                <if test="page.pageData.type != null">
+                    AND type = #{page.pageData.type}
+                </if>
+                <if test="page.pageData.label != null">
+                    AND description LIKE CONCAT('%', #{page.pageData.label}, '%')
+                </if>
+            </if>
+        </where>
+        ORDER BY type, sort ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyOfficialMapper">
+    <select id="listPage" resultType="com.egao.common.publicly.entity.OfficialVO">
+        SELECT
+        co.id,
+        sc.name crawlerName,
+        co.title,
+        co.url,
+        co.official_time
+        FROM cms_official co
+        LEFT JOIN sys_crawler sc ON sc.id = co.crawler_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND co.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND co.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.id != null">
+                AND co.crawler_id = #{page.pageData.id}
+            </if>
+            <if test="page.pageData.type != null">
+                AND sc.type = #{page.pageData.type}
+            </if>
+        </where>
+        ORDER BY
+        co.create_time
+        DESC
+    </select>
+
+    <select id="crawlerList" resultType="com.egao.common.publicly.entity.OfficialVO">
+        SELECT
+        s.id,
+        s.name crawlerName
+        FROM
+        sys_crawler s
+        WHERE
+        s.deleted = 0 AND s.type = 1 AND s.reveal = 1
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        cms_official
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

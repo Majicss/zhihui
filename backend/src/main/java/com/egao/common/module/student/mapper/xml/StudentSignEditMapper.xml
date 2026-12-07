@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentSignEditMapper">
+
+    <select id="getForm" resultType="com.egao.common.module.student.entity.StudentSignEdit">
+        SELECT
+        ss.*,
+        s.xh xh,
+        s.xm xm,
+        s.xb xb,
+        s.xl xl,
+        s.year_id yearId,
+        college.name collegeName,
+        major.name majorName,
+        s.mobile mobile
+        FROM student_sign_edit ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        WHERE ss.deleted = 0
+        AND s.deleted = 0
+        AND ss.student_sign_id = #{studentSignId}
+        LIMIT 0,1
+    </select>
+
+</mapper>

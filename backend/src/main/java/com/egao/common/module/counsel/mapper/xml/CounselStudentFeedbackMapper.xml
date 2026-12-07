@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.counsel.mapper.CounselStudentFeedbackMapper">
+
+    <select id="feedbackStatistics" resultType="java.util.HashMap">
+        SELECT
+        COUNT(IF(a='非常满意', true , null)) 'a1',
+        COUNT(IF(a='满意', true , null)) 'a2',
+        COUNT(IF(a='一般', true , null)) 'a3',
+        COUNT(IF(a='不满意', true , null)) 'a4',
+        COUNT(IF(b='非常满意', true , null)) 'b1',
+        COUNT(IF(b='满意', true , null)) 'b2',
+        COUNT(IF(b='一般', true , null)) 'b3',
+        COUNT(IF(b='不满意', true , null)) 'b4',
+        COUNT(IF(c='非常满意', true , null)) 'c1',
+        COUNT(IF(c='满意', true , null)) 'c2',
+        COUNT(IF(c='一般', true , null)) 'c3',
+        COUNT(IF(c='不满意', true , null)) 'c4',
+        COUNT(IF(d='非常满意', true , null)) 'd1',
+        COUNT(IF(d='满意', true , null)) 'd2',
+        COUNT(IF(d='一般', true , null)) 'd3',
+        COUNT(IF(d='不满意', true , null)) 'd4',
+        COUNT(IF(e='非常有帮助', true , null)) 'e1',
+        COUNT(IF(e='比较有帮助', true , null)) 'e2',
+        COUNT(IF(e='一般', true , null)) 'e3',
+        COUNT(IF(e='没有帮助', true , null)) 'e4',
+        COUNT(IF(f='非常愿意', true , null)) 'f1',
+        COUNT(IF(f='愿意', true , null)) 'f2',
+        COUNT(IF(f='一般', true , null)) 'f3',
+        COUNT(IF(f='不愿意', true , null)) 'f4'
+        FROM counsel_student_feedback
+        WHERE deleted = 0
+        <if test="startDate != null and startDate != ''">
+            AND create_time <![CDATA[ >=  ]]> #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND create_time <![CDATA[ <=  ]]> #{endDate}
+        </if>
+    </select>
+
+</mapper>

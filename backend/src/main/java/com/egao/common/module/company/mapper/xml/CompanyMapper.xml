@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.CompanyMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.CompanyListVO">
+        SELECT
+        c.id,
+        c.`name`,
+        c.organization_code,
+        dictNature.label AS "nature",
+        dictIndustry.label AS "industry",
+        c.city,
+        c.contact_name,
+        c.contact_mobile,
+        su.username "userName",
+        su.state userState,
+        c.recruit_flag,
+        c.state,
+        c.deleted,
+        c.user_id,
+        c.create_time
+        FROM
+        company c
+        LEFT JOIN sys_dict dictNature on dictNature.value = c.nature and dictNature.type = 'company_nature'
+        LEFT JOIN sys_dict dictIndustry on dictIndustry.value = c.industry and dictIndustry.type = 'company_industry'
+        LEFT JOIN sys_user su ON su.user_id = c.user_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.name != null">
+                    AND c.`name` LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.organizationCode != null">
+                    AND c.organization_code LIKE CONCAT('%', #{page.pageData.organizationCode}, '%')
+                </if>
+                <if test="page.pageData.userName != null">
+                    AND su.username LIKE CONCAT('%', #{page.pageData.userName}, '%')
+                </if>
+                <if test="page.pageData.state != null">
+                    AND c.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.hbIndustry != null">
+                    AND c.hb_industry = #{page.pageData.hbIndustry}
+                </if>
+                <if test="page.pageData.alumniState != null">
+                    AND c.alumni_state = #{page.pageData.alumniState}
+                </if>
+                <if test="page.pageData.nature != null">
+                    AND c.nature = #{page.pageData.nature}
+                </if>
+                <if test="page.pageData.industry != null">
+                    AND c.industry = #{page.pageData.industry}
+                </if>
+                <if test="page.pageData.scale != null">
+                    AND c.scale = #{page.pageData.scale}
+                </if>
+                <if test="page.pageData.province != null">
+                    AND c.province = #{page.pageData.province}
+                </if>
+                <if test="page.pageData.city != null">
+                    AND c.city = #{page.pageData.city}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND c.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND c.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+            AND c.deleted=0
+        </where>
+        ORDER BY c.state, c.create_time DESC
+    </select>
+
+    <update id="updateCompanyDeleted" parameterType="java.lang.Integer">
+        UPDATE company
+        SET deleted = #{deleted}
+        WHERE id = #{id}
+    </update>
+
+    <select id="countTotal" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) as "total"
+        FROM
+        company c
+        <include refid="relPageParam"></include>
+
+    </select>
+
+    <select id="countProvince" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        c.province as "name"
+        FROM
+        company c
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.province
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countIndustry" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictIndustry.label AS "name"
+        FROM
+        company c
+        LEFT JOIN sys_dict dictIndustry on dictIndustry.value = c.industry and dictIndustry.type = 'company_industry'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.industry
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countScale" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictScale.label AS "name"
+        FROM
+        company c
+        LEFT JOIN sys_dict dictScale ON dictScale.
+        VALUE
+        = c.scale
+        AND dictScale.type = 'company_scale'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.scale
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countNature" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictNature.label AS "name"
+        FROM
+        company c
+        LEFT JOIN sys_dict dictNature ON dictNature.VALUE = c.nature
+        AND dictNature.type = 'company_nature'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.nature
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <sql id="relPageParam">
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.name != null">
+                    AND c.`name` LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.organizationCode != null">
+                    AND c.organization_code LIKE CONCAT('%', #{page.pageData.organizationCode}, '%')
+                </if>
+                <if test="page.pageData.state != null">
+                    AND c.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.nature != null">
+                    AND c.nature = #{page.pageData.nature}
+                </if>
+                <if test="page.pageData.industry != null">
+                    AND c.industry = #{page.pageData.industry}
+                </if>
+                <if test="page.pageData.scale != null">
+                    AND c.scale = #{page.pageData.scale}
+                </if>
+                <if test="page.pageData.province != null">
+                    AND c.province = #{page.pageData.province}
+                </if>
+                <if test="page.pageData.city != null">
+                    AND c.city = #{page.pageData.city}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND c.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND c.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+
+    <select id="getCompanyIdByCondition" resultType="com.egao.common.module.company.entity.Company">
+        SELECT
+        c.id,
+        c.province,
+        c.city,
+        c.scale,
+        c.industry,
+        c.nature
+        FROM
+        company c
+        WHERE
+        c.deleted = 0 AND c.state = '1'
+        <if test="map.nature != null">
+            AND c.nature = #{map.nature}
+        </if>
+        <if test="map.industry != null">
+            AND c.industry = #{map.industry}
+        </if>
+        <if test="map.scale != null">
+            AND c.scale = #{map.scale}
+        </if>
+        <if test="map.province != null">
+            AND c.province = #{map.province}
+        </if>
+        <if test="map.city != null">
+            AND c.city = #{map.city}
+        </if>
+        <if test="map.companyList != null">
+            AND c.id IN
+            <foreach collection="map.companyList" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="listExcel" resultType="com.egao.common.module.company.entity.vo.CompanyExcelVo">
+        SELECT
+        c.id,
+        c.`name`,
+        c.organization_code,
+        dictNature.label AS "nature",
+        dictIndustry.label AS "industry",
+        dictScale.label AS "scale",
+        c.province,
+        c.city,
+        c.contact_name,
+        c.contact_mobile,
+        su.username "userName",
+        su.state userState,
+        c.zip_code,
+        c.website,
+        c.address,
+        c.recruit_flag,
+        c.state,
+        c.deleted,
+        c.user_id,
+        c.create_time
+        FROM
+        company c
+        LEFT JOIN sys_dict dictNature on dictNature.value = c.nature and dictNature.type = 'company_nature'
+        LEFT JOIN sys_dict dictIndustry on dictIndustry.value = c.industry and dictIndustry.type = 'company_industry'
+        LEFT JOIN sys_dict dictScale on dictScale.value = c.scale and dictScale.type = 'company_scale'
+        LEFT JOIN sys_user su ON su.user_id = c.user_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.name != null">
+                    AND c.`name` LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.organizationCode != null">
+                    AND c.organization_code LIKE CONCAT('%', #{page.pageData.organizationCode}, '%')
+                </if>
+                <if test="page.pageData.userName != null">
+                    AND su.username LIKE CONCAT('%', #{page.pageData.userName}, '%')
+                </if>
+                <if test="page.pageData.state != null">
+                    AND c.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.hbIndustry != null">
+                    AND c.hb_industry = #{page.pageData.hbIndustry}
+                </if>
+                <if test="page.pageData.alumniState != null">
+                    AND c.alumni_state = #{page.pageData.alumniState}
+                </if>
+                <if test="page.pageData.nature != null">
+                    AND c.nature = #{page.pageData.nature}
+                </if>
+                <if test="page.pageData.industry != null">
+                    AND c.industry = #{page.pageData.industry}
+                </if>
+                <if test="page.pageData.scale != null">
+                    AND c.scale = #{page.pageData.scale}
+                </if>
+                <if test="page.pageData.province != null">
+                    AND c.province = #{page.pageData.province}
+                </if>
+                <if test="page.pageData.city != null">
+                    AND c.city = #{page.pageData.city}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND c.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND c.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+                AND c.deleted=0
+            </if>
+        </where>
+        ORDER BY c.state, c.create_time DESC
+    </select>
+</mapper>

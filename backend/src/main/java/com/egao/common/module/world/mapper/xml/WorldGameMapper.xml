@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.world.mapper.WorldGameMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.world.entity.WorldGame">
+        SELECT
+        wg.*,
+        COUNT(IF(wgs.deleted = 0 AND wgs.state = '0', true, null)) studentCount,
+        COUNT(IF(wgs.deleted = 0 AND wgs.state = '1', true, null)) studentCancelCount,
+        COUNT(IF(wgs.deleted = 0 AND wgs.state = '3', true, null)) studentWaitCount,
+        su.name createByName,
+        su1.name name
+        FROM world_game wg
+        LEFT JOIN world_game_student wgs ON wgs.world_game_id = wg.id
+        LEFT JOIN sys_user su ON su.user_id = wg.create_by
+        LEFT JOIN sys_user su1 ON su1.user_id = wg.user_id
+        WHERE wg.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.title != null">
+                AND wg.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="page.pageData.createBy != null">
+                AND wg.create_by = #{page.pageData.createBy}
+            </if>
+            <if test="page.pageData.userId != null">
+                AND wg.user_id = #{page.pageData.userId}
+            </if>
+        </if>
+        GROUP BY wg.id
+        ORDER BY wg.create_time DESC
+    </select>
+
+    <select id="listPubliclyPage" resultType="com.egao.common.module.world.vo.WorldGamePubliclyVO">
+        SELECT
+        wg.id,
+        wg.img_url,
+        wg.title,
+        wg.start_time,
+        wg.user_id,
+        wg.address,
+        user.name name
+        FROM world_game wg
+        LEFT JOIN sys_user user ON user.user_id = wg.user_id
+        WHERE wg.deleted = 0
+        AND wg.release_state = '0'
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.title != null">
+                AND wg.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+        </if>
+        ORDER BY wg.start_time <![CDATA[ <= ]]>  now(),
+        if(wg.start_time  <![CDATA[ <= ]]>  now(), 0,wg.start_time),
+        wg.start_time DESC
+    </select>
+
+
+</mapper>

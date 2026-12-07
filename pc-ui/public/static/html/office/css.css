@@ -1,0 +1,80 @@
+.new-div {
+    width: 1160px;
+    margin: 0 auto;
+    text-align: left;
+    font-size: 16px;
+    line-height: 25px;
+}
+
+table {
+    text-align: center;
+    width: 100%;
+    margin: 30px auto;
+}
+
+th {
+    text-align: center;
+    border: 1px solid #999;
+    line-height: 40px;
+}
+
+td {
+    line-height: 25px;
+    border: 1px solid #999;
+    padding: 5px;
+}
+table.noborder,table.noborder td ,table.noborder tr{
+    border: none;
+    text-align: left;
+    vertical-align: top;
+}
+.map td {
+    border: 1px solid #25756c;
+    box-sizing: border-box;
+    line-height: 30px;
+    padding: 5px 16px;
+    text-align: left;
+    font-size: 18px;
+}
+
+.map .hd {
+    background-color: #25756c;
+    color: #fff;
+    font-size: 24px;
+    line-height: 60px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.map .floor {
+    width: 60px;
+    border: none;
+    text-align: right;
+    vertical-align: top;
+    font-size: 36px;
+    color: #25756c;
+    font-weight: bold;
+    padding-top: 10px;
+}
+
+.map .room {
+    font-weight: bold;
+    width: 50px;
+}
+
+.map .room_name {
+    width: 200px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.map .room_name2 {
+    width: 160px;
+    font-weight: bold;
+    border-right: none;
+    font-size: 16px;
+}
+
+.map .room_name2+td {
+    border-left: none;
+}

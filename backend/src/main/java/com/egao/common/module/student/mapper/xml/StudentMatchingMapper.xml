@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentMatchingMapper">
+
+    <select id="listRecruit" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        r.id,
+        pm.id AS "pushMsgId",
+        r.title,
+        pm.type AS "matchingType",
+        r.company_name,
+        r.valid_time AS "holdTime",
+        r.type AS "recruitType",
+        r.hits,
+        CASE
+        WHEN r.valid_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM push_msg pm
+        LEFT JOIN recruit r ON pm.business_id = r.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '1' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="xh != null and xh !=''">
+                AND pm.xh = #{xh}
+            </if>
+            <if test="page.pageData.abilityFlag != null and page.pageData.abilityFlag !=''">
+                AND pm.ability_flag = #{page.pageData.abilityFlag}
+            </if>
+        </where>
+    </select>
+
+    <select id="listPreach" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        p.id,
+        pm.id AS "pushMsgId",
+        p.title,
+        pm.type AS "matchingType",
+        p.company_name,
+        p.hold_time,
+        f.name AS "holdAddress",
+        p.hits,
+        CASE
+        WHEN p.hold_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM push_msg pm
+        LEFT JOIN preach p ON pm.business_id = p.id
+        LEFT JOIN field f on f.id = p.field_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '2' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="xh != null and xh !=''">
+                AND pm.xh = #{xh}
+            </if>
+            <if test="page.pageData.abilityFlag != null and page.pageData.abilityFlag !=''">
+                AND pm.ability_flag = #{page.pageData.abilityFlag}
+            </if>
+        </where>
+    </select>
+
+    <select id="listPreachCloud" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        pc.id,
+        pm.id AS "pushMsgId",
+        pc.title,
+        pm.type AS "matchingType",
+        pc.company_name,
+        pc.hold_time,
+        pc.hold_url AS "holdAddress",
+        pc.hits,
+        CASE
+        WHEN pc.hold_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM push_msg pm
+        LEFT JOIN preach_cloud pc ON pm.business_id = pc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '3' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="xh != null and xh !=''">
+                AND pm.xh = #{xh}
+            </if>
+            <if test="page.pageData.abilityFlag != null and page.pageData.abilityFlag !=''">
+                AND pm.ability_flag = #{page.pageData.abilityFlag}
+            </if>
+        </where>
+    </select>
+
+    <!-- 动态查询招聘公告 -->
+    <select id="dynamicListRecruit" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        r.id,
+        pm.id AS "pushMsgId",
+        r.title,
+        pm.type AS "matchingType",
+        r.company_name,
+        r.valid_time AS "holdTime",
+        r.type AS "recruitType",
+        r.hits,
+        CASE
+        WHEN r.valid_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM ${tableName} pm
+        LEFT JOIN recruit r ON pm.business_id = r.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '1' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="xh != null and xh !=''">
+                AND pm.xh = #{xh}
+            </if>
+            <if test="page.pageData.abilityFlag != null and page.pageData.abilityFlag !=''">
+                AND pm.ability_flag = #{page.pageData.abilityFlag}
+            </if>
+        </where>
+    </select>
+
+    <!-- 动态查询宣讲会 -->
+    <select id="dynamicListPreach" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        p.id,
+        pm.id AS "pushMsgId",
+        p.title,
+        pm.type AS "matchingType",
+        p.company_name,
+        p.hold_time,
+        f.name AS "holdAddress",
+        p.hits,
+        CASE
+        WHEN p.hold_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM ${tableName} pm
+        LEFT JOIN preach p ON pm.business_id = p.id
+        LEFT JOIN field f on f.id = p.field_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '2' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="xh != null and xh !=''">
+                AND pm.xh = #{xh}
+            </if>
+            <if test="page.pageData.abilityFlag != null and page.pageData.abilityFlag !=''">
+                AND pm.ability_flag = #{page.pageData.abilityFlag}
+            </if>
+        </where>
+    </select>
+
+    <!-- 动态查询空中宣讲会 -->
+    <select id="dynamicListPreachCloud" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        pc.id,
+        pm.id AS "pushMsgId",
+        pc.title,
+        pm.type AS "matchingType",
+        pc.company_name,
+        pc.hold_time,
+        pc.hold_url AS "holdAddress",
+        pc.hits,
+        CASE
+        WHEN pc.hold_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM ${tableName} pm
+        LEFT JOIN preach_cloud pc ON pm.business_id = pc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '3' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="xh != null and xh !=''">
+                AND pm.xh = #{xh}
+            </if>
+            <if test="page.pageData.abilityFlag != null and page.pageData.abilityFlag !=''">
+                AND pm.ability_flag = #{page.pageData.abilityFlag}
+            </if>
+        </where>
+    </select>
+
+    <select id="dynamicSelectById" resultType="com.egao.common.module.push.entity.PushMsg">
+        SELECT
+            *
+        FROM ${tableName} pm WHERE pm.id = #{id}
+    </select>
+</mapper>

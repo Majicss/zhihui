@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.egao.common.module.student.mapper.StudentResumeMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.StudentResume">
+        SELECT
+        id,
+        student_id,
+        cadre,
+        bonus,
+        bonus_text,
+        foreign_languages,
+        english_level,
+        french_level,
+        russian_level,
+        arabic_level,
+        spanish_level,
+        foreign_text,
+        major_achievement,
+        certificate_inside,
+        certificate_inside_text,
+        certificate_outside,
+        certificate_outside_text,
+        practice_inside,
+        practice_inside_text,
+        practice_outside,
+        practice_outside_text,
+        evaluation,
+        basic_quality,
+        major_ability,
+        basic_ability,
+        practice_ability,
+        organize_ability,
+        innovate_ability,
+        study_ability,
+        create_time,
+        update_time,
+        deleted,
+        create_time
+        FROM
+        student_resume
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.id != null">
+                    AND id = #{page.pageData.id}
+                </if>
+                <if test="page.pageData.studentId != null">
+                    AND student_id = #{page.pageData.studentId}
+                </if>
+                <if test="page.pageData.cadre != null">
+                    AND cadre = #{page.pageData.cadre}
+                </if>
+                <if test="page.pageData.bonus != null">
+                    AND bonus = #{page.pageData.bonus}
+                </if>
+                <if test="page.pageData.bonusText != null">
+                    AND bonus_text = #{page.pageData.bonusText}
+                </if>
+                <if test="page.pageData.foreignLanguages != null">
+                    AND foreign_languages = #{page.pageData.foreignLanguages}
+                </if>
+                <if test="page.pageData.englishLevel != null">
+                    AND english_level = #{page.pageData.englishLevel}
+                </if>
+                <if test="page.pageData.frenchLevel != null">
+                    AND french_level = #{page.pageData.frenchLevel}
+                </if>
+                <if test="page.pageData.russianLevel != null">
+                    AND russian_level = #{page.pageData.russianLevel}
+                </if>
+                <if test="page.pageData.arabicLevel != null">
+                    AND arabic_level = #{page.pageData.arabicLevel}
+                </if>
+                <if test="page.pageData.spanishLevel != null">
+                    AND spanish_level = #{page.pageData.spanishLevel}
+                </if>
+                <if test="page.pageData.foreignText != null">
+                    AND foreign_text = #{page.pageData.foreignText}
+                </if>
+                <if test="page.pageData.majorAchievement != null">
+                    AND major_achievement = #{page.pageData.majorAchievement}
+                </if>
+                <if test="page.pageData.certificateInside != null">
+                    AND certificate_inside = #{page.pageData.certificateInside}
+                </if>
+                <if test="page.pageData.certificateInsideText != null">
+                    AND certificate_inside_text = #{page.pageData.certificateInsideText}
+                </if>
+                <if test="page.pageData.certificateOutside != null">
+                    AND certificate_outside = #{page.pageData.certificateOutside}
+                </if>
+                <if test="page.pageData.certificateOutsideText != null">
+                    AND certificate_outside_text = #{page.pageData.certificateOutsideText}
+                </if>
+                <if test="page.pageData.practiceInside != null">
+                    AND practice_inside = #{page.pageData.practiceInside}
+                </if>
+                <if test="page.pageData.practiceInsideText != null">
+                    AND practice_inside_text = #{page.pageData.practiceInsideText}
+                </if>
+                <if test="page.pageData.practiceOutside != null">
+                    AND practice_outside = #{page.pageData.practiceOutside}
+                </if>
+                <if test="page.pageData.practiceOutsideText != null">
+                    AND practice_outside_text = #{page.pageData.practiceOutsideText}
+                </if>
+                <if test="page.pageData.evaluation != null">
+                    AND evaluation = #{page.pageData.evaluation}
+                </if>
+                <if test="page.pageData.basicQuality != null">
+                    AND basic_quality = #{page.pageData.basicQuality}
+                </if>
+                <if test="page.pageData.majorAbility != null">
+                    AND major_ability = #{page.pageData.majorAbility}
+                </if>
+                <if test="page.pageData.basicAbility != null">
+                    AND basic_ability = #{page.pageData.basicAbility}
+                </if>
+                <if test="page.pageData.practiceAbility != null">
+                    AND practice_ability = #{page.pageData.practiceAbility}
+                </if>
+                <if test="page.pageData.organizeAbility != null">
+                    AND organize_ability = #{page.pageData.organizeAbility}
+                </if>
+                <if test="page.pageData.innovateAbility != null">
+                    AND innovate_ability = #{page.pageData.innovateAbility}
+                </if>
+                <if test="page.pageData.studyAbility != null">
+                    AND study_ability = #{page.pageData.studyAbility}
+                </if>
+                <if test="page.pageData.createTime != null">
+                    AND create_time = #{page.pageData.createTime}
+                </if>
+                <if test="page.pageData.updateTime != null">
+                    AND update_time = #{page.pageData.updateTime}
+                </if>
+                <if test="page.pageData.deleted != null">
+                    AND deleted = #{page.pageData.deleted}
+                </if>
+                <if test="page.pageData.name != null">
+                    AND c.`name` LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.createTimeStart != null">
+                    AND create_time  <![CDATA[ >= ]]> #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd != null">
+                    AND create_time  <![CDATA[ <= ]]> #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+
+</mapper>
+

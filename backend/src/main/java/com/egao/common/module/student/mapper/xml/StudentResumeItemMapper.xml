@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.egao.common.module.student.mapper.StudentResumeItemMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.StudentResumeItem">
+        SELECT
+        id,
+        resume_id,
+        type,
+        a1,
+        a2,
+        a3,
+        a4,
+        a5,
+        a6,
+        a7,
+        a8,
+        content,
+        create_time
+        FROM
+        student_resume_item
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.id != null">
+                    AND id = #{page.pageData.id}
+                </if>
+                <if test="page.pageData.resumeId != null">
+                    AND resume_id = #{page.pageData.resumeId}
+                </if>
+                <if test="page.pageData.type != null">
+                    AND type = #{page.pageData.type}
+                </if>
+                <if test="page.pageData.a1 != null">
+                    AND a1 = #{page.pageData.a1}
+                </if>
+                <if test="page.pageData.a2 != null">
+                    AND a2 = #{page.pageData.a2}
+                </if>
+                <if test="page.pageData.a3 != null">
+                    AND a3 = #{page.pageData.a3}
+                </if>
+                <if test="page.pageData.a4 != null">
+                    AND a4 = #{page.pageData.a4}
+                </if>
+                <if test="page.pageData.a5 != null">
+                    AND a5 = #{page.pageData.a5}
+                </if>
+                <if test="page.pageData.a6 != null">
+                    AND a6 = #{page.pageData.a6}
+                </if>
+                <if test="page.pageData.a7 != null">
+                    AND a7 = #{page.pageData.a7}
+                </if>
+                <if test="page.pageData.a8 != null">
+                    AND a8 = #{page.pageData.a8}
+                </if>
+                <if test="page.pageData.content != null">
+                    AND content = #{page.pageData.content}
+                </if>
+                <if test="page.pageData.name != null">
+                    AND c.`name` LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.createTimeStart != null">
+                    AND create_time  <![CDATA[ >= ]]> #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd != null">
+                    AND create_time  <![CDATA[ <= ]]> #{page.pageData.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <select id="listInStudent" resultType="com.egao.common.module.student.entity.StudentResumeItem">
+        SELECT
+        *
+        FROM student_resume_item
+        WHERE student_id IN
+        <foreach item="item" index="index" collection="students" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+</mapper>
+

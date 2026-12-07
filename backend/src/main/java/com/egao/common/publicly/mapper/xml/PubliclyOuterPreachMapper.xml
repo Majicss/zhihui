@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyOuterPreachMapper">
+    <select id="listPage" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        *
+        FROM
+        (
+        SELECT
+        op.id,
+        op.title,
+        op.organizer companyName,
+        op.hold_time,
+        op.school_name holdSchool,
+        op.hits,
+        CASE
+        WHEN op.hold_time > now() THEN 0
+        ELSE 1 END AS timeState,
+        op.hold_address
+        FROM
+        outer_preach op
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND op.deleted = 0 AND op.hold_time IS NOT NULL
+            </if>
+            <if test="page.pageData.title != null">
+                AND op.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND op.organizer LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+            </if>
+            <if test="page.pageData.beginOfDay != null">
+                AND op.hold_time <![CDATA[ >= ]]> #{page.pageData.beginOfDay}
+            </if>
+            <if test="page.pageData.endOfDay != null">
+                AND op.hold_time <![CDATA[ <= ]]> #{page.pageData.endOfDay}
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND op.hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+        </where>
+        ORDER BY
+        op.hold_time <![CDATA[ <= ]]>  now(),
+        if(op.hold_time  <![CDATA[ <= ]]>  now() ,0,hold_time),
+        op.hold_time DESC
+        ) t
+        <where>
+            <if test="page.pageData.state != null">
+                AND t.timeState = #{page.pageData.state}
+            </if>
+        </where>
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        outer_preach
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

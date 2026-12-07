@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.PositionMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.PositionListVO">
+        SELECT
+        p.id,
+        p.name,
+        p.type,
+        p.number,
+        p.degree,
+        p.state,
+        p.create_time
+        FROM
+        position p
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND p.deleted = 0
+                </if>
+                <if test="page.pageData.name != null">
+                    AND p.name LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND p.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND p.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+                <if test="page.pageData.companyId!=null">
+                    AND p.company_id = #{page.pageData.companyId}
+                </if>
+            </if>
+        </where>
+        ORDER BY p.state, p.update_time ASC
+    </select>
+
+    <select id="selectNumberList" resultType="com.egao.common.module.company.entity.Position">
+        SELECT
+        p.id,
+        p.number
+        FROM
+        position p
+        where p.deleted = 0
+    </select>
+</mapper>

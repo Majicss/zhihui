@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.pepesi.mapper.PepsiStudentMapper">
+
+    <select id="getPepsiStudent" resultType="com.egao.common.module.pepesi.entity.vo.PepsiStudentVO">
+        SELECT
+        ps.id,
+        pi.id AS "pepsiId",
+        pi.parent_id AS "parentPepsiId",
+        pi.title,
+        ps.finish_state,
+        ps.sort,
+        pi.upload_state,
+        ps.remarks,
+        ps.file_name_one,
+        ps.file_url_one,
+        ps.file_name_second,
+        ps.file_url_second,
+        ps.update_time,
+        ps.change_time,
+        pi.valid
+        FROM
+        pepsi_student ps
+        LEFT JOIN pepsi_issues pi ON ps.pepsi_id = pi.id
+        <where>
+            <if test="studentId != null">
+                AND ps.student_id = #{studentId}
+            </if>
+            <if test="finishState != null">
+                AND (ps.finish_state = #{finishState} OR pi.parent_id = 0)
+            </if>
+        </where>
+        ORDER BY pi.sort ASC
+    </select>
+
+    <select id="countStudent" resultType="java.lang.Integer">
+        SELECT
+            count(DISTINCT p.student_id)
+        FROM pepsi_student p
+                 LEFT JOIN student s ON s.id = p.student_id
+        WHERE p.deleted = 0
+          AND p.finish_state = 0
+          AND s.year_id = #{year}
+    </select>
+
+    <select id="countPepsi" resultType="java.lang.Integer">
+        SELECT
+            COUNT(p.id)
+        FROM pepsi_student p
+                 LEFT JOIN student s ON s.id = p.student_id
+        WHERE p.deleted = 0
+          AND p.finish_state = 0
+          AND s.year_id = #{year}
+        <if test="degree != null">
+            AND s.degree = #{degree}
+        </if>
+    </select>
+</mapper>

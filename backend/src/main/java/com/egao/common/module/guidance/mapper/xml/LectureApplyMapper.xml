@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.guidance.mapper.LectureApplyMapper">
+    <select id="listGetLecture" resultType="com.egao.common.module.guidance.entity.LectureApply">
+        SELECT
+        la.id,
+        la.lecture_id,
+        la.student_id,
+        l.title AS "lectureName",
+        s.xh AS "studentCode",
+        s.xm AS "studentName",
+        college.name AS "collegeName",
+        major.name AS "majorName",
+        s.mobile AS "studentMobile",
+        la.state,
+        la.content,
+        la.create_time
+        FROM lecture_apply la
+        LEFT JOIN lecture l ON la.lecture_id = l.id
+        LEFT JOIN student s ON la.student_id = s.id
+        LEFT JOIN sys_college college ON s.college_code = college.code
+        LEFT JOIN sys_major major ON s.major_code = major.code AND major.college_code = s.college_code
+        <where>
+            <if test="id != null">
+                AND la.lecture_id = #{id}
+            </if>
+            <if test="state != null">
+                AND la.state = #{state}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="listStudentLecture" resultType="com.egao.common.module.guidance.entity.vo.LectureApplyVO">
+        SELECT
+        la.id,
+        l.id AS "lectureId",
+        l.title,
+        (SELECT COUNT(la1.id) FROM lecture_apply la1 WHERE la1.lecture_id = la.lecture_id AND la1.state = 0) +
+        (SELECT COUNT(la2.id) FROM lecture_apply la2 WHERE la2.lecture_id = la.lecture_id AND la2.state = 1) +
+        (SELECT COUNT(la4.id) FROM lecture_apply la4 WHERE la4.lecture_id = la.lecture_id AND la4.state = 3) AS "applyAllNum",
+        <if test="studentId != null">
+            (SELECT la5.state FROM lecture_apply la5 WHERE la5.lecture_id = la.lecture_id AND la5.student_id = #{studentId} ) AS
+            "btn",
+        </if>
+        l.start_time,
+        l.end_time,
+        l.apply_end_time,
+        l.hold_address,
+        l.apply_num,
+        la.content
+        FROM
+        lecture_apply la
+        LEFT JOIN lecture l ON la.lecture_id = l.id
+        <where>
+            <if test="studentId != null">
+                AND la.student_id = #{studentId} AND (la.state = 0 || la.state = 1 || la.state = 2)
+            </if>
+            <if test="page != null and page.pageData != null">
+                AND l.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND l.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND l.hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+            <if test="page.pageData.createTimeStart!=null">
+                AND l.start_time &gt;= #{page.pageData.createTimeStart}
+            </if>
+            <if test="page.pageData.createTimeEnd!=null">
+                AND l.start_time &lt;= #{page.pageData.createTimeEnd}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="listLecture" resultType="com.egao.common.module.guidance.entity.vo.LectureApplyVO">
+        SELECT
+        l.id,
+        l.title,
+        (SELECT COUNT(la1.id) FROM lecture_apply la1 WHERE la1.lecture_id = l.id AND la1.state = 0) +
+        (SELECT COUNT(la2.id) FROM lecture_apply la2 WHERE la2.lecture_id = l.id AND la2.state = 1) +
+        (SELECT COUNT(la4.id) FROM lecture_apply la4 WHERE la4.lecture_id = l.id AND la4.state = 3) AS "applyAllNum",
+        l.start_time,
+        l.end_time,
+        l.apply_end_time,
+        l.hold_address,
+        l.apply_num
+        FROM
+        lecture l
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND l.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND l.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND l.hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+            <if test="page.pageData.createTimeStart!=null">
+                AND l.start_time &gt;= #{page.pageData.createTimeStart}
+            </if>
+            <if test="page.pageData.createTimeEnd!=null">
+                AND l.start_time &lt;= #{page.pageData.createTimeEnd}
+            </if>
+        </where>
+    </select>
+</mapper>

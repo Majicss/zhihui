@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.outer.mapper.OuterMutualMapper">
+    <select id="listPage" resultType="com.egao.common.module.outer.entity.OuterMutual">
+        SELECT
+        id,
+        title,
+        organizer,
+        hold_time,
+        hold_address,
+        create_time
+        FROM outer_mutual
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+            <if test="page.pageData.createTimeStart!=null">
+                AND hold_time &gt;= #{page.pageData.createTimeStart}
+            </if>
+            <if test="page.pageData.createTimeEnd!=null">
+                AND hold_time &lt;= #{page.pageData.createTimeEnd}
+            </if>
+        </where>
+    </select>
+</mapper>

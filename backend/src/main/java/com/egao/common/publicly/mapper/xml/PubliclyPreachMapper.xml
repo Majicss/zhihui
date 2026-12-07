@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyPreachMapper">
+
+    <select id="listPage" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        *
+        FROM
+        (
+        SELECT
+        p.id,
+        p.title,
+        p.company_name,
+        p.hits,
+        p.position_names,
+        p.majors,
+        p.education,
+        p.hold_time,
+        CASE
+        WHEN p.hold_time > now() THEN 0
+        ELSE 1 END AS timeState,
+        f.name holdAddress
+        FROM
+        preach p
+        LEFT JOIN field f on f.id = p.field_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND p.invalid = 0 AND p.state = '1' AND p.deleted = 0 AND p.hold_time IS NOT NULL
+            </if>
+            <if test="page.pageData.title != null">
+                AND p.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND p.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+            </if>
+            <if test="page.pageData.beginOfDay != null">
+                AND p.hold_time <![CDATA[ >= ]]> #{page.pageData.beginOfDay}
+            </if>
+            <if test="page.pageData.endOfDay != null">
+                AND p.hold_time <![CDATA[ <= ]]> #{page.pageData.endOfDay}
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND f.name LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+        </where>
+        ORDER BY
+        p.hold_time <![CDATA[ <= ]]>  now(),
+        if(p.hold_time  <![CDATA[ <= ]]>  now() ,0,hold_time),
+        p.hold_time DESC
+        ) t
+        <where>
+            <if test="page.pageData.state != null">
+                AND t.timeState = #{page.pageData.state}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="getId" resultType="com.egao.common.module.company.entity.Preach">
+        SELECT
+        p.*,
+        f.name holdAddress
+        FROM
+        preach p
+        LEFT JOIN field f ON p.field_id = f.id
+        WHERE p.id = #{id} AND p.invalid = 0 AND p.state = '1' AND p.deleted = 0 AND p.hold_time IS NOT NULL
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        preach
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

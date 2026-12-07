@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cms.mapper.CategoryMapper">
+
+    <select id="selectTree" resultType="com.egao.common.module.cms.entity.Category">
+        SELECT
+        *
+        FROM
+        cms_category
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND deleted = 0
+                </if>
+                <if test="page.pageData.homeFlag != null">
+                    AND home_flag = #{page.pageData.homeFlag}
+                </if>
+                <if test="page.pageData.name != null">
+                    AND name LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.type != null">
+                    AND type = #{page.pageData.type}
+                </if>
+            </if>
+        </where>
+    </select>
+
+
+    <select id="selectOld" resultType="com.egao.common.module.cms.entity.Category">
+        SELECT
+        *
+        FROM
+        cms_category
+        WHERE
+        old_id IS NOT NULL
+    </select>
+</mapper>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link rel="icon" href="<%= BASE_URL %>favicon.ico" />
+    <link rel="stylesheet" href="/font/iconfont.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <title><%= process.env.VUE_APP_NAME %></title>
+    <!-- 全站置灰 -->
+    <!-- <style>html{-webkit-filter:grayscale(100%);-moz-filter:grayscale(100%);-ms-filter: grayscale(100%);-o-filter: grayscale(100%);filter:progid:DXImageTransform.Microsoft.BasicImage(grayscale=1);_filter:none}</style> -->
+    <script>
+      // function myBrowserMatch() {
+      var BrowserMatch = {
+        init: function() {
+          this.browser = this.getBrowser().browser || '未知浏览器' //获取浏览器名
+          this.version = this.getBrowser().version || '未知浏览器版本号' //获取浏览器版本
+          this.OS = this.getOS() + ' ' + this.getDigits() || '未知操作系统' //系统版本号
+        },
+        // 如果是手机的话返回true
+        isMobile: function() {
+          let flag = navigator.userAgent.match(
+            /(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i
+          )
+          if (flag) {
+            return true
+          } else {
+            return false
+          }
+          // return flag;
+        },
+        getOS: function() {
+          //判断所处操作系统
+          var sUserAgent = navigator.userAgent.toLowerCase()
+          var isWin =
+            navigator.platform == 'Win32' ||
+            navigator.platform == 'Win64' ||
+            navigator.platform == 'wow64'
+          var isMac =
+            navigator.platform == 'Mac68K' ||
+            navigator.platform == 'MacPPC' ||
+            navigator.platform == 'Macintosh' ||
+            navigator.platform == 'MacIntel'
+          if (isMac) return 'Mac'
+          var isUnix = navigator.platform == 'X11' && !isWin && !isMac
+          if (isUnix) return 'Unix'
+          var isLinux = String(navigator.platform).indexOf('Linux') > -1
+          var bIsAndroid = sUserAgent.toLowerCase().match(/android/i) == 'android'
+          if (isLinux) {
+            if (bIsAndroid) return 'Android'
+            else return 'Linux'
+          }
+          if (isWin) {
+            var isWin2K =
+              sUserAgent.indexOf('Windows nt 5.0') > -1 || sUserAgent.indexOf('Windows 2000') > -1
+            if (isWin2K) return 'Win2000'
+            var isWinXP =
+              sUserAgent.indexOf('Windows nt 5.1') > -1 || sUserAgent.indexOf('Windows XP') > -1
+            sUserAgent.indexOf('Windows XP') > -1
+            if (isWinXP) return 'WinXP'
+            var isWin2003 =
+              sUserAgent.indexOf('Windows nt 5.2') > -1 || sUserAgent.indexOf('Windows 2003') > -1
+            if (isWin2003) return 'Win2003'
+            var isWinVista =
+              sUserAgent.indexOf('Windows nt 6.0') > -1 || sUserAgent.indexOf('Windows Vista') > -1
+            if (isWinVista) return 'WinVista'
+            var isWin7 =
+              sUserAgent.indexOf('Windows nt 6.1') > -1 || sUserAgent.indexOf('Windows 7') > -1
+            if (isWin7) return 'Win7'
+            var isWin8 =
+              sUserAgent.indexOf('windows nt 6.2') > -1 || sUserAgent.indexOf('Windows 8') > -1
+            if (isWin8) return 'Win8'
+            var isWin10 =
+              sUserAgent.indexOf('windows nt 10.0') > -1 || sUserAgent.indexOf('Windows 10') > -1
+            if (isWin10) return 'Win10'
+          }
+          return '其他'
+        },
+        getDigits: function() {
+          //判断当前操作系统的版本号
+          var sUserAgent = navigator.userAgent.toLowerCase()
+          // console.log(sUserAgent)
+          var is64 = sUserAgent.indexOf('win64') > -1 || sUserAgent.indexOf('wow64') > -1
+          if (is64) {
+            return '64位'
+          } else {
+            return '32位'
+          }
+        },
+        getBrowser: function() {
+          // 获取浏览器名
+          var rMsie = /(msie\s|trident\/7)([\w.]+)/
+          var rTrident = /(trident)\/([\w.]+)/
+          var rEdge = /(chrome)\/([\w.]+)/ //IE
+          var rFirefox = /(firefox)\/([\w.]+)/ //火狐
+          var rOpera = /(opera).+version\/([\w.]+)/ //旧Opera
+          var rNewOpera = /(opr)\/(.+)/ //新Opera 基于谷歌
+          var rChrome = /(chrome)\/([\w.]+)/ //谷歌
+          var rUC = /(chrome)\/([\w.]+)/ //UC
+          var rMaxthon = /(chrome)\/([\w.]+)/ //遨游
+          var r2345 = /(chrome)\/([\w.]+)/ //2345
+          var rQQ = /(chrome)\/([\w.]+)/ //QQ
+          //var rMetasr =  /(metasr)\/([\w.]+)/;//搜狗
+          var rSafari = /version\/([\w.]+).*(safari)/
+          var ua = navigator.userAgent.toLowerCase()
+          var matchBS, matchBS2
+          //IE 低版
+          matchBS = rMsie.exec(ua)
+          if (matchBS != null) {
+            matchBS2 = rTrident.exec(ua)
+            if (matchBS2 != null) {
+              switch (matchBS2[2]) {
+                case '4.0':
+                  return {
+                    browser: 'Microsoft IE',
+                    version: 'IE: 8', //内核版本号
+                  }
+                // break;
+                case '5.0':
+                  return {
+                    browser: 'Microsoft IE',
+                    version: 'IE: 9',
+                  }
+                // break;
+                case '6.0':
+                  return {
+                    browser: 'Microsoft IE',
+                    version: 'IE: 10',
+                  }
+                // break;
+                case '7.0':
+                  return {
+                    browser: 'Microsoft IE',
+                    version: 'IE: 11',
+                  }
+                // break;
+                default:
+                  return {
+                    browser: 'Microsoft IE',
+                    version: 'Undefined',
+                  }
+              }
+            } else {
+              return {
+                browser: 'Microsoft IE',
+                version: 'IE:' + matchBS[2] || '0',
+              }
+            }
+          }
+          //IE最新版
+          matchBS = rEdge.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: 'Microsoft Edge',
+              version: 'Chrome/' + matchBS[2] || '0',
+            }
+          }
+          //UC浏览器
+          matchBS = rUC.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: 'UC',
+              version: 'Chrome/' + matchBS[2] || '0',
+            }
+          }
+          //火狐浏览器
+          matchBS = rFirefox.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: '火狐',
+              version: 'Firefox/' + matchBS[2] || '0',
+            }
+          }
+          //Oper浏览器
+          matchBS = rOpera.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: 'Opera',
+              version: 'Chrome/' + matchBS[2] || '0',
+            }
+          }
+          //遨游
+          matchBS = rMaxthon.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: '遨游',
+              version: 'Chrome/' + matchBS[2] || '0',
+            }
+          }
+          //2345浏览器
+          matchBS = r2345.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: '2345',
+              version: 'Chrome/ ' + matchBS[2] || '0',
+            }
+          }
+          //QQ浏览器
+          matchBS = rQQ.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            return {
+              browser: 'QQ',
+              version: 'Chrome/' + matchBS[2] || '0',
+            }
+          }
+          //Safari（苹果）浏览器
+          matchBS = rSafari.exec(ua)
+          if (matchBS != null && !window.attachEvent && !window.chrome && !window.opera) {
+            return {
+              browser: 'Safari',
+              version: 'Safari/' + matchBS[1] || '0',
+            }
+          }
+          //谷歌浏览器
+          matchBS = rChrome.exec(ua)
+          if (matchBS != null && !window.attachEvent) {
+            matchBS2 = rNewOpera.exec(ua)
+            if (matchBS2 == null) {
+              return {
+                browser: '谷歌',
+                version: 'Chrome/' + matchBS[2] || '0',
+              }
+            } else {
+              return {
+                browser: 'Opera',
+                version: 'opr/' + matchBS2[2] || '0',
+              }
+            }
+          }
+        },
+      }
+      if (BrowserMatch.getBrowser() && BrowserMatch.getBrowser().browser == 'Microsoft IE') {
+        // alert('IE浏览器无法访问此网站,建议使用谷歌浏览器')
+        // location.href="https://support.dmeng.net/upgrade-your-browser.html?referrer="+location.href
+        location.href = '/ie.html'
+      }
+      var UED_IMG_URL = '<%= process.env.VUE_APP_UED_IMG_URL %>'
+    </script>
+    <script type="text/javascript" charset="utf-8" src="/static/UEditor/ueditor.config.js"></script>
+    <script type="text/javascript" charset="utf-8" src="/static/UEditor/ueditor.all.js"></script>
+    <!--建议手动加在语言，避免在ie下有时因为加载语言失败导致编辑器加载失败-->
+    <!--这里加载的语言文件会覆盖你在配置项目里添加的语言类型，比如你在配置项目里配置的是英文，这里加载的中文，那最后就是中文-->
+    <script
+      type="text/javascript"
+      charset="utf-8"
+      src="/static/UEditor/lang/zh-cn/zh-cn.js"
+    ></script>
+  </head>
+
+  <body>
+    <noscript>
+      <strong
+        >We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without
+        JavaScript enabled. Please enable it to continue.</strong
+      >
+    </noscript>
+    <div id="app">
+      <div class="ele-admin-loading"></div>
+      <style>
+        .ele-admin-loading {
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+        }
+
+        .ele-admin-loading:before {
+          content: '';
+          width: 30px;
+          height: 30px;
+          margin: 0 auto;
+          display: block;
+          border-radius: 50%;
+          background-color: #409eff;
+          animation: loading-bounce 0.3s cubic-bezier(0.05, 0, 0.2, 1) infinite alternate;
+        }
+
+        .ele-admin-loading:after {
+          content: '';
+          width: 10px;
+          height: 2px;
+          margin: 0 auto;
+          display: block;
+          border-radius: 50%;
+          background-color: #bbb;
+          animation: loading-shadow 0.3s cubic-bezier(0.05, 0, 0.2, 1) infinite alternate;
+        }
+
+        @keyframes loading-bounce {
+          from {
+            transform: translateY(0);
+          }
+
+          to {
+            transform: translateY(-40px);
+          }
+        }
+
+        @keyframes loading-shadow {
+          from {
+            transform: scale(1, 1);
+            opacity: 1;
+          }
+
+          to {
+            transform: scale(3, 2);
+            opacity: 0.3;
+          }
+        }
+      </style>
+    </div>
+    <!-- built files will be auto injected -->
+  </body>
+</html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.outer.mapper.OuterPreachMapper">
+    <insert id="insertBatch">
+        INSERT INTO outer_preach(title,hold_time,hold_address,content,school_name,create_time)
+        VALUES
+        <foreach collection="list" separator="," item="preach">
+            (#{preach.title},#{preach.holdTime},#{preach.holdAddress},#{preach.content},#{preach.schoolName},#{preach.createTime})
+        </foreach>
+    </insert>
+
+    <select id="listPage" resultType="com.egao.common.module.outer.entity.OuterPreach">
+        SELECT
+        id,
+        title,
+        organizer,
+        hold_time,
+        hold_address,
+        school_id,
+        school_name,
+        create_time
+        FROM outer_preach
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+            <if test="page.pageData.createTimeStart!=null">
+                AND hold_time &gt;= #{page.pageData.createTimeStart}
+            </if>
+            <if test="page.pageData.createTimeEnd!=null">
+                AND hold_time &lt;= #{page.pageData.createTimeEnd}
+            </if>
+        </where>
+    </select>
+
+    <select id="listExcel" resultType="com.egao.common.module.outer.entity.vo.OuterPreachExcelVO">
+        SELECT
+        title,
+        organizer,
+        hold_time,
+        hold_address
+        FROM outer_preach
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+            <if test="page.pageData.createTimeStart!=null">
+                AND hold_time &gt;= #{page.pageData.createTimeStart}
+            </if>
+            <if test="page.pageData.createTimeEnd!=null">
+                AND hold_time &lt;= #{page.pageData.createTimeEnd}
+            </if>
+        </where>
+        Order By hold_time DESC
+    </select>
+</mapper>

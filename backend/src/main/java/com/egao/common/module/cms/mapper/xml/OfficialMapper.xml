@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cms.mapper.OfficialMapper">
+    <insert id="insertBatch">
+        INSERT INTO cms_official(title,crawler_id,url,official_time,source,content)
+        VALUES
+        <foreach collection="list" separator="," item="official">
+            (#{official.title},#{official.crawlerId},#{official.url},#{official.officialTime},#{official.source},#{official.content})
+        </foreach>
+    </insert>
+
+    <select id="listPage" resultType="com.egao.common.module.cms.entity.Official">
+        SELECT
+        co.id id,
+        co.title title,
+        co.source source,
+        sc.name crawlerName,
+        co.url url,
+        co.official_time officialTime,
+        co.create_time createTime
+        FROM
+        cms_official co
+        LEFT JOIN sys_crawler sc ON sc.id = co.crawler_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND co.deleted = 0
+            </if>
+            <if test="page.pageData.crawlerId != null">
+                AND co.crawler_id = #{page.pageData.crawlerId}
+            </if>
+            <if test="page.pageData.title != null">
+                AND co.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="initIndex" resultType="com.egao.common.module.cms.entity.Official">
+        SELECT
+            co.id,
+            co.title,
+            co.create_time,
+            co.content
+        FROM
+            cms_official co
+        WHERE
+            co.deleted = 0
+        ORDER BY
+            co.create_time limit #{start}, #{end}
+    </select>
+</mapper>

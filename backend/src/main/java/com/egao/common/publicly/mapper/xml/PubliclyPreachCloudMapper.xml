@@ -1,0 +1,54 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyPreachCloudMapper">
+
+    <select id="listPage" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        pc.id,
+        pc.title,
+        pc.company_name,
+        pc.hold_time,
+        pc.hits,
+        pc.position_names,
+        pc.majors,
+        pc.education,
+        CASE
+        WHEN pc.hold_time > now() THEN 0
+        ELSE 1 END AS timeState,
+        pc.hold_url holdAddress
+        FROM
+        preach_cloud pc
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pc.deleted = 0 AND pc.invalid = 0 AND pc.state = '1' AND pc.hold_time IS NOT NULL
+            </if>
+            <if test="page.pageData.title != null">
+                AND pc.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND pc.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+            </if>
+        </where>
+        ORDER BY
+        pc.hold_time <![CDATA[ <= ]]>  now(),
+        if(pc.hold_time  <![CDATA[ <= ]]>  now() ,0,hold_time),
+        pc.hold_time DESC
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        preach_cloud
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>

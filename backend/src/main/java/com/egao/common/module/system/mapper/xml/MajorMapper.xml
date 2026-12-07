@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.system.mapper.MajorMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.system.entity.Major">
+        SELECT
+        sm.*,
+        sc.name AS "collegeName"
+        FROM
+        sys_major sm
+        LEFT JOIN
+        sys_college sc ON sm.college_code = sc.code
+        <where>
+            <if test="page!=null and page.pageData!=null">
+                AND sm.deleted = 0
+            </if>
+            <if test="page.pageData.xl != null">
+                AND sm.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.keyword != null">
+                AND sm.name LIKE CONCAT('%', #{page.pageData.keyword}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

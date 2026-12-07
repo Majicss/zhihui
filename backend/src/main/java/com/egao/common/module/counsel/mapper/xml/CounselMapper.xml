@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.counsel.mapper.CounselMapper">
+
+    <select id="selectListRel" resultType="com.egao.common.module.counsel.entity.Counsel">
+        SELECT
+            c.*,
+            ct.name teacherName
+        FROM counsel c
+        LEFT JOIN counsel_teacher ct ON c.counsel_teacher_id = ct.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND c.deleted = 0
+                </if>
+                <if test="page.pageData.state != null">
+                    AND c.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.counselDate != null">
+                    AND c.counsel_date IN
+                    <foreach item="date" collection="page.pageData.counselDate" open="(" separator="," close=")">
+                        #{date}
+                    </foreach>
+                </if>
+            </if>
+        </where>
+        ORDER BY c.counsel_time ASC
+    </select>
+
+</mapper>

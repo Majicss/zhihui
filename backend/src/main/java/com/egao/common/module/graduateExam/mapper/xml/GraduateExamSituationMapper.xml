@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.egao.common.module.graduateExam.mapper.GraduateExamSituationMapper">
+
+    <select id="collegeStudentSignCount" resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code collegeCode,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        LEFT JOIN sys_college c on c.code = s.college_code and c.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY c.sort ASC
+    </select>
+
+    <select id="collegeThisSchThisMajCount"
+            resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code collegeCode,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.registration_status = 1
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeThisSchDiffMajCount"
+            resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code collegeCode,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.registration_status = 2
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeOtherSchThisMajCount"
+            resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code collegeCode,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.registration_status = 3
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeOtherSchDiffMajCount"
+            resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code collegeCode,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.registration_status = 4
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeParticipateCount" resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.is_participate_exam = 0
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeAdmittedCount" resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.is_admitted = 0
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeExpectSecCount" resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.expected_interview = 0
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegePlanSecCount" resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.plan_second_pre = 0
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeEnterInterviewCount"
+            resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.is_enter_interview = 0
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+    <select id="collegeDecideSecCount" resultType="com.egao.common.module.graduateExam.entity.vo.CollegeStatisticsVo">
+        SELECT
+            s.college_code,
+            COUNT(*) nums
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        WHERE g.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND g.plan_second_re = 0
+        AND g.year_id = #{yearId}
+        <if test="collegeCodes != null and collegeCodes.size() > 0">
+            AND s.college_code IN
+            <foreach collection="collegeCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY s.college_code
+        ORDER BY s.college_code ASC
+    </select>
+
+
+
+    <select id="listPage" resultType="com.egao.common.module.graduateExam.entity.GraduateExamSituation">
+        SELECT
+        g.id id,
+        g.student_id studentId,
+        g.year_id yearId,
+        s.xm xm,
+        s.xh xh,
+        s.college_code collegeCode,
+        s.major_code majorCode,
+        g.intended_school_code intendedSchoolCode,
+        g.intended_major_code intendedMajorCode,
+        g.registration_status registrationStatus,
+        g.is_participate_exam isParticipateExam,
+        g.exam_score examScore,
+        g.expected_interview expectedInterview,
+        g.plan_second_pre planSecondPre,
+        g.is_enter_interview isEnterInterview,
+        g.is_admitted isAdmitted,
+        g.plan_second_re planSecondRe
+        FROM graduate_exam_situation g
+        LEFT JOIN student s on s.id = g.student_id and s.deleted = 0
+        <where>
+            g.deleted = 0
+            AND s.college_code is not null
+            AND s.major_code is not null
+            AND g.year_id = #{page.pageData.yearId}
+            <if test="page.pageData.xh != null">
+                AND s.xh LIKE CONCAT('%', #{page.pageData.xh}, '%')
+            </if>
+            <if test="page.pageData.xm != null">
+                AND s.xm LIKE CONCAT('%', #{page.pageData.xm}, '%')
+            </if>
+            <if test="page.pageData.leastScore != null">
+                AND g.exam_score &gt;= #{page.pageData.leastScore}
+            </if>
+            <if test="page.pageData.largestScore != null">
+                AND g.exam_score &lt;= #{page.pageData.largestScore}
+            </if>
+            <if test="page.pageData.intendedSchoolCode != null">
+                AND g.intended_school_code = #{page.pageData.intendedSchoolCode}
+            </if>
+            <if test="page.pageData.intendedMajorCode != null">
+                AND g.intended_major_code = #{page.pageData.intendedMajorCode}
+            </if>
+            <if test="page.pageData.collegeCodes != null and page.pageData.collegeCodes.size() > 0">
+                AND s.college_code IN
+                <foreach collection="page.pageData.collegeCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

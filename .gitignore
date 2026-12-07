@@ -1,0 +1,16 @@
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.log
+*.db
+*.sqlite*
+db-snapshots/
+node_modules/
+target/
+dist/
+__pycache__/
+.idea/
+.DS_Store

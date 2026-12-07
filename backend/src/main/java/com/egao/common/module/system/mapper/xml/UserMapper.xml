@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.system.mapper.UserMapper">
+
+    <!-- 关联查询sql -->
+    <sql id="relSelect">
+        SELECT
+        a.*,
+        b.name AS "collegeName"
+        FROM sys_user a
+        LEFT JOIN sys_college b ON a.college_code = b.code
+        <where>
+            <if test="page!=null and page.pageData!=null">
+                <if test="page.pageData.userId!=null">
+                    AND a.user_id = #{page.pageData.userId}
+                </if>
+                <if test="page.pageData.userType!=null">
+                    AND a.user_type = #{page.pageData.userType}
+                </if>
+                <if test="page.pageData.degreeScope!=null">
+                    AND a.degree_scope = #{page.pageData.degreeScope}
+                </if>
+                <if test="page.pageData.roleId!=null">
+                    AND a.user_id IN (SELECT user_id FROM sys_user_role WHERE role_id=#{page.pageData.roleId})
+                </if>
+                <if test="page.pageData.username!=null">
+                    AND a.username LIKE CONCAT('%', #{page.pageData.username}, '%')
+                </if>
+                <if test="page.pageData.name!=null">
+                    AND a.name LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.phone!=null">
+                    AND a.mobile LIKE CONCAT('%', #{page.pageData.mobile}, '%')
+                </if>
+                <if test="page.pageData.email!=null">
+                    AND a.email LIKE CONCAT('%', #{page.pageData.email}, '%')
+                </if>
+                <if test="page.pageData.state!=null">
+                    AND a.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND a.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND a.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+                <if test="page.pageData.deleted!=null">
+                    AND a.deleted = #{page.pageData.deleted}
+                </if>
+                <if test="page.pageData.deleted==null">
+                    AND a.deleted = 0
+                </if>
+                <if test="page.pageData.collegeCode!=null">
+                    AND a.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.studentScope!=null">
+                    AND a.student_scope = #{page.pageData.studentScope}
+                </if>
+
+                <if test="page.pageData.userIds != null and page.pageData.userIds.size() > 0">
+                    AND a.user_id IN
+                    <foreach collection="page.pageData.userIds" item="userId" index="i" open="(" close=")" separator=",">
+                        #{userId}
+                    </foreach>
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询 -->
+    <select id="listPage" resultType="com.egao.common.module.system.entity.User">
+        <include refid="relSelect"></include>
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="listAll" resultType="com.egao.common.module.system.entity.User">
+        <include refid="relSelect"></include>
+    </select>
+
+    <!-- 需要sql排序可以在include下一行加 -->
+    <!--<if test="page!=null and page.orders!=null">
+        order by
+        <foreach collection="page.orders" item="item" separator=",">
+            #{item.column} ${item.asc?'asc':'desc'}
+        </foreach>
+    </if>-->
+
+    <select id="getUserVO" resultType="com.egao.common.module.system.entity.vo.UserVO">
+        SELECT user_id id,
+               username,
+               name,
+               avatar,
+               state,
+               deleted
+        FROM sys_user
+        WHERE user_id = #{id}
+    </select>
+
+    <update id="updateUserDeleted" parameterType="java.lang.Integer">
+        UPDATE sys_user
+        SET deleted = #{deleted}
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="listCooperative" resultType="com.egao.common.module.system.entity.vo.IdNameVO">
+        SELECT user_id                          id,
+               CONCAT(name, '(', username, ')') name
+        FROM sys_user
+        WHERE deleted = 0
+          AND user_type = '1'
+          AND state = 0
+        ORDER BY create_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.system.mapper.TeacherMapper">
+
+    <sql id="relSelect">
+        SELECT
+        a.*,
+        b.name AS "collegeName",
+--         (SELECT GROUP_CONCAT(m.name)
+--         FROM sys_major m
+--         WHERE JSON_CONTAINS(a.major_code, CAST(CONCAT('"', m.code, '"') AS JSON))
+--         ) AS "majorName"
+        (
+        SELECT GROUP_CONCAT(m.name)
+        FROM sys_major m
+        WHERE FIND_IN_SET(m.code, a.major_code) > 0
+        ) AS "majorName"
+        FROM sys_user a
+        LEFT JOIN sys_college b ON a.college_code = b.code
+        <where>
+        AND a.user_type IN (1,2,5)
+            <if test="page!=null and page.pageData!=null">
+                <if test="page.pageData.userId!=null">
+                    AND a.user_id = #{page.pageData.userId}
+                </if>
+                <if test="page.pageData.userType!=null">
+                    AND a.user_type = #{page.pageData.userType}
+                </if>
+                <if test="page.pageData.degreeScope!=null">
+                    AND a.degree_scope = #{page.pageData.degreeScope}
+                </if>
+                <if test="page.pageData.roleId!=null">
+                    AND a.user_id IN (SELECT user_id FROM sys_user_role WHERE role_id=#{page.pageData.roleId})
+                </if>
+                <if test="page.pageData.username!=null">
+                    AND a.username LIKE CONCAT('%', #{page.pageData.username}, '%')
+                </if>
+                <if test="page.pageData.name!=null">
+                    AND a.name LIKE CONCAT('%', #{page.pageData.name}, '%')
+                </if>
+                <if test="page.pageData.phone!=null">
+                    AND a.mobile LIKE CONCAT('%', #{page.pageData.mobile}, '%')
+                </if>
+                <if test="page.pageData.email!=null">
+                    AND a.email LIKE CONCAT('%', #{page.pageData.email}, '%')
+                </if>
+                <if test="page.pageData.state!=null">
+                    AND a.state = #{page.pageData.state}
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND a.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND a.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+                <if test="page.pageData.deleted!=null">
+                    AND a.deleted = #{page.pageData.deleted}
+                </if>
+                <if test="page.pageData.deleted==null">
+                    AND a.deleted = 0
+                </if>
+                <if test="page.pageData.collegeCode!=null">
+                    AND a.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.studentScope!=null">
+                    AND a.student_scope = #{page.pageData.studentScope}
+                </if>
+                <if test="page.pageData.noticeFlag!=null">
+                    AND a.notice_flag = #{page.pageData.noticeFlag}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="listPage" resultType="com.egao.common.module.system.entity.User">
+        <include refid="relSelect"></include>
+    </select>
+
+    <!-- 查询全部 -->
+    <select id="listAll" resultType="com.egao.common.module.system.entity.User">
+        <include refid="relSelect"></include>
+    </select>
+
+    <select id="selectUserWithRolesById" resultType="com.egao.common.module.system.entity.User">
+        SELECT
+        a.*,
+        b.name AS "collegeName",
+        (
+        SELECT GROUP_CONCAT(m.name)
+        FROM sys_major m
+        WHERE FIND_IN_SET(m.code, a.major_code) > 0
+        AND m.college_code = a.college_code
+        ) AS "majorName"
+        FROM sys_user a
+        LEFT JOIN sys_college b ON a.college_code = b.code
+        WHERE a.user_id = #{userId}
+    </select>
+
+</mapper>

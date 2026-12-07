@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.guidance.mapper.LectureMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.guidance.entity.Lecture">
+        SELECT
+        l.id,
+        l.title,
+        l.start_time,
+        l.end_time,
+        l.apply_end_time,
+        l.hold_address,
+        l.apply_num,
+        la6.content,
+--         (SELECT COUNT(la1.id) FROM lecture_apply la1 WHERE la1.lecture_id = l.id AND la1.state = 0) AS "auditAwaitNum",
+--         (SELECT COUNT(la2.id) FROM lecture_apply la2 WHERE la2.lecture_id = l.id AND la2.state = 1) AS "auditApproveNum",
+--         (SELECT COUNT(la3.id) FROM lecture_apply la3 WHERE la3.lecture_id = l.id AND la3.state = 2) AS "applyDenyNum",
+--         (SELECT COUNT(la4.id) FROM lecture_apply la4 WHERE la4.lecture_id = l.id AND la4.state = 3) AS "cancelNum",
+        COUNT(IF(la6.lecture_id = l.id AND la6.state = 0, true, null)) 'auditAwaitNum',
+        COUNT(IF(la6.lecture_id = l.id AND la6.state = 1, true, null)) 'auditApproveNum',
+        COUNT(IF(la6.lecture_id = l.id AND la6.state = 2, true, null)) 'applyDenyNum',
+        COUNT(IF(la6.lecture_id = l.id AND la6.state = 3, true, null)) 'cancelNum',
+        <if test="studentId != null">
+        (SELECT la5.state FROM lecture_apply la5 WHERE la5.lecture_id = l.id AND la5.student_id = #{studentId} ) AS "btn",
+        </if>
+        l.apply_pass,
+        l.qr_url,
+        l.create_time
+        FROM lecture l
+        LEFT JOIN lecture_apply la6 ON l.id = la6.lecture_id
+        <where>
+            <if test="studentId != null">
+                AND la6.student_id = #{studentId} AND (la6.state = 0 || la6.state = 1 || la6.state = 2)
+            </if>
+            <if test="page != null and page.pageData != null">
+                AND l.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND l.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND l.hold_address LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+            <if test="page.pageData.createTimeStart!=null">
+                AND l.start_time &gt;= #{page.pageData.createTimeStart}
+            </if>
+            <if test="page.pageData.createTimeEnd!=null">
+                AND l.start_time &lt;= #{page.pageData.createTimeEnd}
+            </if>
+        </where>
+        GROUP BY l.id
+    </select>
+</mapper>

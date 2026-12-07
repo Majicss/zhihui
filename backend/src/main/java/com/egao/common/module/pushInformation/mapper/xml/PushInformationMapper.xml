@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.pushInformation.mapper.PushInformationMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.pushInformation.entity.PushInformation">
+        SELECT
+        a.*
+        FROM
+        push_information a
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND a.deleted = 0
+                <if test="page.pageData.yearId != null">
+                    AND a.year_id = #{page.pageData.yearId}
+                </if>
+                <if test="page.pageData.pushState != null">
+                    AND a.push_state = #{page.pageData.pushState}
+                </if>
+                <if test="page.pageData.category != null">
+                    AND a.category = #{page.pageData.category}
+                </if>
+                <if test="page.pageData.businessId != null">
+                    AND a.business_id = #{page.pageData.businessId}
+                </if>
+                <if test="page.pageData.studentId != null">
+                    AND a.student_id = #{page.pageData.studentId}
+                </if>
+                <if test="page.pageData.companyId != null">
+                    AND a.company_id = #{page.pageData.companyId}
+                </if>
+                <if test="page.pageData.readState != null">
+                    AND a.read_state = #{page.pageData.readState}
+                </if>
+                <if test="page.pageData.resumeState != null">
+                    AND a.resume_state = #{page.pageData.resumeState}
+                </if>
+                <if test="page.pageData.collegeName != null">
+                    AND a.college_name = #{page.pageData.collegeName}
+                </if>
+                <if test="page.pageData.majorName != null">
+                    AND a.major_name = #{page.pageData.majorName}
+                </if>
+                <if test="page.pageData.xh != null">
+                    AND a.xh = #{page.pageData.xh}
+                </if>
+                <if test="page.pageData.xm != null">
+                    AND a.xm = #{page.pageData.xm}
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND a.company_name = #{page.pageData.companyName}
+                </if>
+                <if test="page.pageData.companyArea != null">
+                    AND a.company_area = #{page.pageData.companyArea}
+                </if>
+                <if test="page.pageData.companyNature != null">
+                    AND a.company_nature = #{page.pageData.companyNature}
+                </if>
+                <if test="page.pageData.companyIndustry != null">
+                    AND a.company_industry = #{page.pageData.companyIndustry}
+                </if>
+                <if test="page.pageData.companyScale != null">
+                    AND a.company_scale = #{page.pageData.companyScale}
+                </if>
+                <if test="page.pageData.title != null">
+                    AND a.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+</mapper>

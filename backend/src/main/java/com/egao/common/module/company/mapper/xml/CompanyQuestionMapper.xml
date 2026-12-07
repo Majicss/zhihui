@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.CompanyQuestionMapper">
+
+
+    <select id="listExcel" resultType="com.egao.common.module.company.entity.CompanyQuestionnaireExcel">
+        SELECT
+            company_name,
+            yjbkbys_salary,
+            yjssbys_salary,
+            yjbsbys_salary,
+            bk_degrees_require,
+            ss_degrees_require,
+            bs_degrees_require,
+            major_require,
+            zyzs_ability,
+            gtbd_ability,
+            tdxz_ability,
+            cxnl_ability,
+            kynl_ability,
+            sxjl_ability,
+            empoly_issue,
+            talent_direction,
+            promote_work_ability,
+            is_builder,
+            builder_mode,
+            opinion
+        FROM company_question
+        WHERE deleted = 0
+    </select>
+
+    <select id="statistics" resultType="com.egao.common.module.company.entity.vo.CompanyStatisticsVO">
+        SELECT
+            SUM(CASE WHEN cq.yjbkbys_salary like '%3000-5000元%' THEN 1 ELSE 0 END) as bkbysSalaryA,
+            SUM(CASE WHEN cq.yjbkbys_salary like '%5001-10000元%' THEN 1 ELSE 0 END) as bkbysSalaryB,
+            SUM(CASE WHEN cq.yjbkbys_salary like '%10001-20000元%' THEN 1 ELSE 0 END) as bkbysSalaryC,
+            SUM(CASE WHEN cq.yjbkbys_salary like '%20000元以上%' THEN 1 ELSE 0 END) as bkbysSalaryD,
+            SUM(CASE WHEN cq.yjssbys_salary like '%3000-5000元%' THEN 1 ELSE 0 END) as ssbysSalaryA,
+            SUM(CASE WHEN cq.yjssbys_salary like '%5001-10000元%' THEN 1 ELSE 0 END) as ssbysSalaryB,
+            SUM(CASE WHEN cq.yjssbys_salary like '%10001-20000元%' THEN 1 ELSE 0 END) as ssbysSalaryC,
+            SUM(CASE WHEN cq.yjssbys_salary like '%20000元以上%' THEN 1 ELSE 0 END) as ssbysSalaryD,
+            SUM(CASE WHEN cq.yjbsbys_salary like '%3000-5000元%' THEN 1 ELSE 0 END) as bsbysSalaryA,
+            SUM(CASE WHEN cq.yjbsbys_salary like '%5001-10000元%' THEN 1 ELSE 0 END) as bsbysSalaryB,
+            SUM(CASE WHEN cq.yjbsbys_salary like '%10001-20000元%' THEN 1 ELSE 0 END) as bsbysSalaryC,
+            SUM(CASE WHEN cq.yjbsbys_salary like '%20000元以上%' THEN 1 ELSE 0 END) as bsbysSalaryD
+        FROM company_question cq
+        WHERE deleted = 0
+    </select>
+</mapper>

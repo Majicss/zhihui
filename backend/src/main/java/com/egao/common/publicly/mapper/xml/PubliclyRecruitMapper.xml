@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyRecruitMapper">
+
+    <select id="listPage" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        r.id,
+        r.title,
+        r.company_id,
+        r.company_name,
+        r.valid_time,
+        r.hits,
+        r.job_name positionNames,
+        r.majors,
+        r.education,
+        r.number,
+        r.overdue,
+        r.create_time
+        FROM recruit r
+        <where>
+            AND r.deleted = 0 AND r.invalid = 0 AND r.state = '1'
+            <if test="page.pageData.title != null">
+                AND r.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.majors != null">
+                AND r.title LIKE CONCAT('%', #{page.pageData.majors}, '%')
+            </if>
+            <if test="page.pageData.type != null">
+                AND r.type = #{page.pageData.type}
+            </if>
+            <if test="page.pageData.state != null">
+                AND r.overdue = #{page.pageData.state}
+            </if>
+        </where>
+        ORDER BY r.overdue ASC, r.create_time DESC
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        recruit
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+            <if test="type != null">
+                AND type = #{type}
+            </if>
+        </where>
+    </select>
+
+</mapper>

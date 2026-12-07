@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.pepesi.mapper.PepsiTeacherMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.pepesi.entity.vo.PepsiTeacherVO">
+        SELECT
+        s.id AS "studentId",
+        sc.name AS "college",
+        sm.name AS "major",
+        s.xh,
+        s.xm,
+        s.xb,
+        sd.label AS "xl",
+        s.year_id,
+        (SELECT COUNT(ps1.id) FROM pepsi_student ps1 WHERE ps1.finish_state = 0 AND ps1.student_id = s.id) AS
+        "finishCount",
+        (100-(SELECT COUNT(ps2.id) FROM pepsi_student ps2 WHERE ps2.finish_state = 0 AND ps2.student_id = s.id)) AS
+        "noFinishCount"
+        FROM
+        student s
+        LEFT JOIN sys_college sc ON s.college_code = sc.code
+        LEFT JOIN sys_major sm ON s.major_code = sm.code
+        LEFT JOIN sys_dict sd ON sd.type = 'xl' AND sd.value = s.xl
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND s.deleted = 0
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null and page.pageData.collegeCode != ''">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.majorCode != null and page.pageData.majorCode != ''">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.xm != null and page.pageData.xm != ''">
+                AND s.xm = #{page.pageData.xm}
+            </if>
+            <if test="page.pageData.xh != null and page.pageData.xh != ''">
+                AND s.xh = #{page.pageData.xh}
+            </if>
+            <if test="page.pageData.xl != null and page.pageData.xl != ''">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+        </where>
+        GROUP BY s.id
+    </select>
+    <select id="listExcel" resultType="com.egao.common.module.pepesi.entity.PepsiStudentExcel">
+        SELECT
+        s.year_id,
+        sc.name AS "college",
+        sm.name AS "major",
+        s.xh,
+        s.xm,
+        s.xb,
+        s.xl,
+        (SELECT COUNT(ps1.id) FROM pepsi_student ps1 WHERE ps1.finish_state = 0 AND ps1.student_id = s.id) AS
+        "finishCount",
+        (100-(SELECT COUNT(ps2.id) FROM pepsi_student ps2 WHERE ps2.finish_state = 0 AND ps2.student_id = s.id)) AS
+        "noFinishCount"
+        FROM
+        student s
+        LEFT JOIN pepsi_student ps ON s.id = ps.student_id
+        LEFT JOIN sys_college sc ON s.college_code = sc.code
+        LEFT JOIN sys_major sm ON s.major_code = sm.code
+        <where>
+            s.deleted = 0
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.collegeCode != null and page.pageData.collegeCode != ''">
+                    AND s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.yearId != null">
+                    AND s.year_id = #{page.pageData.yearId}
+                </if>
+                <if test="page.pageData.majorCode != null and page.pageData.majorCode != ''">
+                    AND s.major_code = #{page.pageData.majorCode}
+                </if>
+                <if test="page.pageData.xm != null and page.pageData.xm != ''">
+                    AND s.xm = #{page.pageData.xm}
+                </if>
+                <if test="page.pageData.xh != null and page.pageData.xh != ''">
+                    AND s.xh = #{page.pageData.xh}
+                </if>
+                <if test="page.pageData.xl != null and page.pageData.xl != ''">
+                    AND s.xl = #{page.pageData.xl}
+                </if>
+            </if>
+        </where>
+        GROUP BY s.id
+    </select>
+
+    <select id="pepsiStatistics" resultType="com.egao.common.module.pepesi.entity.vo.PepsiTeacherVO">
+        SELECT
+        s.id AS "studentId",
+        (SELECT COUNT(ps1.id) FROM pepsi_student ps1 WHERE ps1.finish_state = 0 AND ps1.student_id = s.id) AS
+        "finishCount",
+        (100-(SELECT COUNT(ps2.id) FROM pepsi_student ps2 WHERE ps2.finish_state = 0 AND ps2.student_id = s.id)) AS
+        "noFinishCount"
+        FROM
+        student s
+        LEFT JOIN pepsi_student ps ON s.id = ps.student_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND s.deleted = 0
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null and page.pageData.collegeCode != ''">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.majorCode != null and page.pageData.majorCode != ''">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.xm != null and page.pageData.xm != ''">
+                AND s.xm = #{page.pageData.xm}
+            </if>
+            <if test="page.pageData.xh != null and page.pageData.xh != ''">
+                AND s.xh = #{page.pageData.xh}
+            </if>
+            <if test="page.pageData.xl != null and page.pageData.xl != ''">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+        </where>
+        GROUP BY s.id
+    </select>
+</mapper>

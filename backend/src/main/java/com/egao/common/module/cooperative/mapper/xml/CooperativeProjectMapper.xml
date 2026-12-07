@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cooperative.mapper.CooperativeProjectMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectListVO">
+        SELECT
+        cp.id,
+        cp.title,
+        cp.state,
+        cp.img,
+        cp.create_time,
+        c.name companyName,
+        sc.name collegeName,
+        su.name teacherName,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '1', true, null)) activityCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '1' AND cpa.state = '2', true, null)) activitySubmitCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '1' AND cpa.state = '1', true, null)) activityFailCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '1' AND cpa.state = '0', true, null)) activityPassCount,
+
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '2', true, null)) shineCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '2' AND cpa.state = '2', true, null)) shineSubmitCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '2' AND cpa.state = '1', true, null)) shineFailCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '2' AND cpa.state = '0', true, null)) shinePassCount,
+
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '3', true, null)) dynamicCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '3' AND cpa.state = '2', true, null)) dynamicSubmitCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '3' AND cpa.state = '1', true, null)) dynamicFailCount,
+        COUNT(IF(cpa.deleted = 0 AND cpa.type = '3' AND cpa.state = '0', true, null)) dynamicPassCount
+        FROM cooperative_project cp
+        LEFT JOIN cooperative_project_activity cpa ON cpa.cooperative_project_id = cp.id
+        LEFT JOIN company c ON c.id = cp.company_id
+        LEFT JOIN sys_user su ON su.user_id = cp.teacher_id
+        LEFT JOIN sys_college sc ON sc.code = su.college_code
+        WHERE cp.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.companyId != null">
+                AND cp.company_id = #{page.pageData.companyId}
+            </if>
+            <if test="page.pageData.teacherId != null">
+                AND cp.teacher_id = #{page.pageData.teacherId}
+            </if>
+            <if test="page.pageData.state != null">
+                AND cp.state = #{page.pageData.state}
+            </if>
+        </if>
+        GROUP BY cp.id
+        ORDER BY cp.create_time DESC
+    </select>
+
+    <select id="listPagePublicity" resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectListVO">
+        SELECT
+        cp.id,
+        cp.title,
+        cp.state,
+        cp.img
+        FROM cooperative_project cp
+        WHERE cp.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.title != null">
+                AND cp.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+        </if>
+        ORDER BY cp.create_time DESC
+    </select>
+
+</mapper>

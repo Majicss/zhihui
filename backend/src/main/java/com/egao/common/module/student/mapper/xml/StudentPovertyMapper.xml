@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentPovertyMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.StudentPoverty">
+        SELECT
+        sp.id,
+        s.year_id,
+        s.xh,
+        s.xm,
+        dictXb.label xb,
+        dictXl.label xl,
+        college.name collegeName,
+        major.name majorName,
+        s.mobile,
+        sp.fill
+        FROM student_poverty sp
+        LEFT JOIN student s ON s.id = sp.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        LEFT JOIN sys_dict dictXb ON dictXb.type = 'xb' AND dictXb.value = s.xb
+        LEFT JOIN sys_dict dictXl ON dictXl.type = 'xl' AND dictXl.value = s.xl
+        WHERE sp.deleted = 0
+        AND s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.category != null">
+                AND sp.category = #{page.pageData.category}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.collegeCodes != null and page.pageData.collegeCodes.size() > 0">
+                AND s.college_code IN
+                <foreach collection="page.pageData.collegeCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.fill != null">
+                AND sp.fill = #{page.pageData.fill}
+            </if>
+        </if>
+        GROUP BY s.id
+        ORDER BY sp.create_time DESC
+    </select>
+
+    <select id="detail" resultType="com.egao.common.module.student.entity.StudentPoverty">
+        SELECT
+        sp.*,
+        s.xh,
+        s.xm,
+        dictXb.label xb,
+        dictXl.label xl,
+        college.name collegeName,
+        major.name majorName,
+        s.mobile
+        FROM student_poverty sp
+        LEFT JOIN student s ON s.id = sp.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        LEFT JOIN sys_dict dictXb ON dictXb.type = 'xb' AND dictXb.value = s.xb
+        LEFT JOIN sys_dict dictXl ON dictXl.type = 'xl' AND dictXl.value = s.xl
+        WHERE sp.id = #{id}
+        GROUP BY s.id
+    </select>
+
+    <select id="listExcel" resultType="com.egao.common.module.student.entity.excel.StudentPovertyExcel">
+        SELECT
+        sp.*,
+        college.name collegeName,
+        major.name majorName,
+        s.xh,
+        s.xm,
+        s.xb,
+        s.sfzhm,
+        s.ksh,
+        s.syszd,
+        s.xl,
+        s.mobile
+        FROM student_poverty sp
+        LEFT JOIN student s ON s.id = sp.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        WHERE sp.deleted = 0
+        AND s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.category != null">
+                AND sp.category = #{page.pageData.category}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.collegeCodes != null and page.pageData.collegeCodes.size() > 0">
+                AND s.college_code IN
+                <foreach collection="page.pageData.collegeCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.fill != null">
+                AND sp.fill = #{page.pageData.fill}
+            </if>
+        </if>
+        GROUP BY s.id
+        ORDER BY sp.create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.credits.mapper.CreditsStudentMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.credits.entity.CreditsStudent">
+        SELECT
+        cs.*,
+        s.xh studentXh,
+        s.xm studentXm,
+        college.name collegeName,
+        major.name majorName,
+        d.label creditsTypeName,
+        c.title creditsTitle,
+        c.business_id creditsBusinessId
+        FROM credits_student cs
+        LEFT JOIN credits c ON c.id = cs.credits_id
+        LEFT JOIN sys_dict d ON d.type = 'credits_type' AND d.value = c.type
+        LEFT JOIN student s ON s.id = cs.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        WHERE cs.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.type != null">
+                AND c.type = #{page.pageData.type}
+            </if>
+            <if test="page.pageData.businessId != null">
+                AND c.business_id = #{page.pageData.businessId}
+            </if>
+            <if test="page.pageData.title != null">
+                AND c.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="page.pageData.studentXh != null">
+                AND (
+                s.xh LIKE CONCAT('%',#{page.pageData.studentXh},'%') OR
+                s.xm LIKE CONCAT('%',#{page.pageData.studentXh},'%')
+                )
+            </if>
+        </if>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.company.mapper.RecruitMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.company.entity.vo.RecruitListVO">
+        SELECT
+        r.id,
+        r.title,
+        r.job_name,
+        r.company_name,
+        r.add_type,
+        case
+        when r.valid_time > now() then '0'
+        else '1' end as expire,
+        r.invalid,
+        r.position_names,
+        r.deleted,
+        r.state,
+        r.job_category,
+        r.valid_time,
+        r.type,
+        r.education,
+        r.create_time
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        ORDER BY r.create_time DESC
+    </select>
+
+
+    <select id="listExcel" resultType="com.egao.common.module.company.entity.vo.RecruitFormVO">
+        SELECT
+        r.title,
+        r.type,
+        r.job_name,
+        r.job_category,
+        r.number,
+        r.company_name,
+        r.add_type,
+        r.valid_time,
+        r.area,
+        r.majors,
+        r.education,
+        c.nature,
+        c.industry,
+        c.scale,
+        c.province,
+        c.city,
+        r.recruit_contact,
+        r.recruit_mobile
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="getRecruitByCompanyId" resultType="java.lang.Integer">
+        SELECT
+        count(*)
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <sql id="relPageParam">
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND r.deleted = 0
+                </if>
+                <if test="page.pageData.id != null">
+                    AND r.id <![CDATA[ <> ]]> #{page.pageData.id}
+                </if>
+                <if test="page.pageData.title != null">
+                    AND r.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+                <if test="page.pageData.invalid != null">
+                    AND r.invalid = #{page.pageData.invalid}
+                </if>
+                <if test="page.pageData.type != null">
+                    AND r.type = #{page.pageData.type}
+                </if>
+                <if test="page.pageData.addType != null">
+                    AND r.add_type = #{page.pageData.addType}
+                </if>
+                <if test="page.pageData.state != null">
+                    AND r.state = #{page.pageData.state}
+                </if>
+
+                <if test="page.pageData.jobNameList != null and page.pageData.jobNameList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.jobNameList" index="index" item="item" open="("
+                                 separator="and" close=")">
+                            r.position_names LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.jobNameList" index="index" item="item" open="("
+                                 separator="or" close=")">
+                            r.position_names LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+
+                <if test="page.pageData.majorList != null and page.pageData.majorList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.majorList" index="index" item="item" open="(" separator="or"
+                                 close=")">
+                            r.majors LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.majorList" index="index" item="item" open="(" separator="and"
+                                 close=")">
+                            r.majors LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+
+                <if test="page.pageData.jobCategoryList != null and page.pageData.jobCategoryList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.jobCategoryList" index="index" item="item" open="("
+                                 separator="or" close=")">
+                            r.job_category LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.jobCategoryList" index="index" item="item" open="("
+                                 separator="and" close=")">
+                            r.job_category LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+
+                <if test="page.pageData.educationList != null and page.pageData.educationList != ''">
+                    AND
+                    <if test="page.pageData.paramType == 'and'.toString()">
+                        <foreach collection="page.pageData.educationList" index="index" item="item" open="("
+                                 separator="and" close=")">
+                            r.education LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                    <if test="page.pageData.paramType == 'or'.toString()">
+                        <foreach collection="page.pageData.educationList" index="index" item="item" open="("
+                                 separator="or" close=")">
+                            r.education LIKE concat('%',#{item},'%')
+                        </foreach>
+                    </if>
+                </if>
+                <if test="page.pageData.jobName != null">
+                    AND r.job_name LIKE CONCAT('%', #{page.pageData.jobName}, '%')
+                </if>
+                <if test="page.pageData.companyId != null">
+                    AND r.company_id = #{page.pageData.companyId}
+                </if>
+                <if test="page.pageData.expire != null and page.pageData.expire == '0'.toString() ">
+                    AND r.valid_time &gt; now()
+                </if>
+                <if test="page.pageData.expire != null and page.pageData.expire == '1'.toString() ">
+                    AND r.valid_time &lt; now()
+                </if>
+                <if test="page.pageData.createTimeStart!=null">
+                    AND r.create_time &gt;= #{page.pageData.createTimeStart}
+                </if>
+                <if test="page.pageData.createTimeEnd!=null">
+                    AND r.create_time &lt;= #{page.pageData.createTimeEnd}
+                </if>
+                <if test="page.pageData.companyName != null">
+                    AND r.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+                </if>
+                <if test="page.pageData.scale != null">
+                    AND c.scale = #{page.pageData.scale}
+                </if>
+                <if test="page.pageData.nature != null">
+                    AND c.nature = #{page.pageData.nature}
+                </if>
+                <if test="page.pageData.industry != null">
+                    AND c.industry = #{page.pageData.industry}
+                </if>
+                <if test="page.pageData.province != null">
+                    AND c.province = #{page.pageData.province}
+                </if>
+                <if test="page.pageData.city != null">
+                    AND c.city = #{page.pageData.city}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="initIndex" resultType="com.egao.common.module.company.entity.Recruit">
+        SELECT r.id,
+               r.title,
+               r.type,
+               r.majors,
+               r.education,
+               r.position_names,
+               r.content,
+               r.number,
+               r.create_time
+        FROM recruit r
+        WHERE r.state = '1'
+          AND r.invalid = 0
+          AND r.deleted = 0
+        ORDER BY r.create_time
+        limit #{start}, #{end}
+    </select>
+
+    <select id="countTotal" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) as "total"
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+    </select>
+
+    <select id="countProvince" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        CASE
+        WHEN c.province IS NOT NULL AND c.province != '' THEN c.province
+        ELSE r.area
+        END as "name"
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        GROUP BY
+        CASE
+        WHEN c.province IS NOT NULL AND c.province != '' THEN c.province
+        ELSE r.area
+        END
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countIndustry" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictIndustry.label AS "name"
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        LEFT JOIN sys_dict dictIndustry on dictIndustry.value = c.industry and dictIndustry.type = 'company_industry'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.industry
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countScale" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictScale.label AS "name"
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        LEFT JOIN sys_dict dictScale ON dictScale.
+        VALUE
+        = c.scale
+        AND dictScale.type = 'company_scale'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.scale
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countNature" resultType="java.util.Map">
+        SELECT
+        COUNT(*) as "value",
+        dictNature.label AS "name"
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        LEFT JOIN sys_dict dictNature ON dictNature.VALUE = c.nature
+        AND dictNature.type = 'company_nature'
+        <include refid="relPageParam"></include>
+        GROUP BY
+        c.nature
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countAddType" resultType="java.util.Map">
+        SELECT
+        COUNT(*) AS "value",
+        CASE r.add_type
+        WHEN '1' THEN
+        '单位'
+        ELSE
+        '学校'
+        END AS "name"
+        FROM
+        recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        GROUP BY
+        r.add_type
+        ORDER BY
+        COUNT(*) DESC
+    </select>
+
+    <select id="countJobCategory" resultType="java.util.Map">
+        SELECT * FROM (
+        SELECT COUNT(1) as "value", '全职' as "name" FROM recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        and r.job_category LIKE '%全职%'
+        UNION ALL
+        SELECT COUNT(1) as "value", '实习' as "name" FROM recruit r LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        and r.job_category LIKE '%实习%'
+        UNION ALL
+        SELECT COUNT(1) as "value", '兼职' as "name" FROM recruit r LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        and r.job_category LIKE '%兼职%')a
+    </select>
+
+    <select id="countEducation" resultType="java.util.Map">
+        SELECT * FROM (
+        SELECT COUNT(1) as "value", '本科' as "name" FROM recruit r
+        LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        and r.education LIKE '%本科%'
+        UNION ALL
+        SELECT COUNT(1) as "value", '硕士' as "name" FROM recruit r LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        and r.education LIKE '%硕士%'
+        UNION ALL
+        SELECT COUNT(1) as "value", '博士' as "name" FROM recruit r LEFT JOIN company c on r.company_id = c.id
+        <include refid="relPageParam"></include>
+        and r.education LIKE '%博士%')a
+    </select>
+
+
+    <select id="getRecruitByIds" resultType="com.egao.common.module.company.entity.Recruit">
+        SELECT
+        r.id,
+        r.type,
+        r.title,
+        r.company_name,
+        r.company_id,
+        r.valid_time
+        FROM recruit r
+        WHERE r.deleted = 0
+        AND r.state = '1'
+        <if test="map.valid != null">
+            AND r.valid_time  <![CDATA[ >= ]]> now()
+        </if>
+        <if test="map.list != null">
+            AND r.id IN
+            <foreach collection="map.list" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+        <if test="map.companyList != null">
+            AND r.company_id IN
+            <foreach collection="map.companyList" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+</mapper>

@@ -1,0 +1,732 @@
+[
+  {
+    "tag": "985",
+    "name": "北京大学",
+    "url": "https://admission.pku.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "中国人民大学",
+    "url": "https://pgs.ruc.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "清华大学",
+    "url": "https://yz.tsinghua.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "北京航空航天大学",
+    "url": "https://yzb.buaa.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "北京理工大学",
+    "url": "https://grd.bit.edu.cn/zsgz/ssyjs/"
+  },
+  {
+    "tag": "985",
+    "name": "中国农业大学",
+    "url": "https://yz.cau.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "北京师范大学",
+    "url": "https://yz.bnu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "中央民族大学",
+    "url": "https://grs.muc.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "南开大学",
+    "url": "https://yzb.nankai.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "天津大学",
+    "url": "https://yzb.tju.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "大连理工大学",
+    "url": "https://gs.dlut.edu.cn/yjszs.htm"
+  },
+  {
+    "tag": "985",
+    "name": "东北大学",
+    "url": "https://yz.neu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "吉林大学",
+    "url": "https://yzb.jlu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "哈尔滨工业大学",
+    "url": "https://yzb.hit.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "复旦大学",
+    "url": "https://gsao.fudan.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "同济大学",
+    "url": "https://yz.tongji.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "上海交通大学",
+    "url": "https://yzb.sjtu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "华东师范大学",
+    "url": "https://yjszs.ecnu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "南京大学",
+    "url": "https://yzb.nju.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "东南大学",
+    "url": "https://yzb.seu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "浙江大学",
+    "url": "https://www.grs.zju.edu.cn/yjszs/main.htm"
+  },
+  {
+    "tag": "985",
+    "name": "中国科学技术大学",
+    "url": "https://yz.ustc.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "厦门大学",
+    "url": "https://zs.xmu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "山东大学",
+    "url": "https://yz.sdu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "中国海洋大学",
+    "url": "https://grad.ouc.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "武汉大学",
+    "url": "https://gs.whu.edu.cn/zsxx/sszs.htm"
+  },
+  {
+    "tag": "985",
+    "name": "华中科技大学",
+    "url": "https://gszs.hust.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "湖南大学",
+    "url": "https://gra.hnu.edu.cn/zsxx.htm"
+  },
+  {
+    "tag": "985",
+    "name": "中南大学",
+    "url": "https://gra.csu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "国防科技大学",
+    "url": "https://yjszs.nudt.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "中山大学",
+    "url": "https://graduate.sysu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "华南理工大学",
+    "url": "https://yanzhao.scut.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "四川大学",
+    "url": "https://yz.scu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "电子科技大学",
+    "url": "https://yz.uestc.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "重庆大学",
+    "url": "https://yz.cqu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "西安交通大学",
+    "url": "https://yz.xjtu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "西北工业大学",
+    "url": "https://yzb.nwpu.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "西北农林科技大学",
+    "url": "https://yz.nwsuaf.edu.cn/"
+  },
+  {
+    "tag": "985",
+    "name": "兰州大学",
+    "url": "https://yz.lzu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京交通大学",
+    "url": "https://gs.bjtu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京工业大学",
+    "url": "https://graduate.bjut.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京科技大学",
+    "url": "https://yzxc.ustb.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京化工大学",
+    "url": "https://graduate.buct.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京邮电大学",
+    "url": "https://yzb.bupt.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京林业大学",
+    "url": "https://graduate.bjfu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京协和医学院",
+    "url": "https://graduate.pumc.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京中医药大学",
+    "url": "https://yanjiusheng.bucm.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京外国语大学",
+    "url": "https://graduate.bfsu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国传媒大学",
+    "url": "https://yz.cuc.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中央财经大学",
+    "url": "https://gs.cufe.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "对外经济贸易大学",
+    "url": "https://yjsy.uibe.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "北京体育大学",
+    "url": "https://zs.bsu.edu.cn/yjszsw/"
+  },
+  {
+    "tag": "211",
+    "name": "中央音乐学院",
+    "url": "https://www.ccom.edu.cn/jxyx/yjszs/"
+  },
+  {
+    "tag": "211",
+    "name": "中国政法大学",
+    "url": "https://yjsy.cupl.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "华北电力大学",
+    "url": "https://yjsy.ncepu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国地质大学（北京）",
+    "url": "https://graduate.cugb.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国矿业大学（北京）",
+    "url": "https://yjsy.cumtb.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国石油大学（北京）",
+    "url": "https://grs.cup.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "天津医科大学",
+    "url": "https://gs.tmu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "河北工业大学",
+    "url": "https://yjs.hebut.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "太原理工大学",
+    "url": "https://yz.tyut.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "内蒙古大学",
+    "url": "https://gs.imu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "辽宁大学",
+    "url": "https://grs.lnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "大连海事大学",
+    "url": "https://grs.dlmu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "延边大学",
+    "url": "https://grad.ybu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "东北师范大学",
+    "url": "https://yjsy.nenu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "哈尔滨工程大学",
+    "url": "https://yzb.hrbeu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "东北农业大学",
+    "url": "https://graduate.neau.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "东北林业大学",
+    "url": "https://yz.nefu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "华东理工大学",
+    "url": "https://gschool.ecust.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "东华大学",
+    "url": "https://yjszs.dhu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "上海外国语大学",
+    "url": "https://yz.shisu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "上海财经大学",
+    "url": "https://gs.sufe.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "上海大学",
+    "url": "https://yjszs.shu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "海军军医大学",
+    "url": "https://grad.smmu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "苏州大学",
+    "url": "https://yjs.suda.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "南京航空航天大学",
+    "url": "https://yz.nuaa.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "南京理工大学",
+    "url": "https://gs.njust.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国矿业大学",
+    "url": "https://yjsb.cumt.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "河海大学",
+    "url": "https://gs.hhu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "江南大学",
+    "url": "https://yz.jiangnan.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "南京农业大学",
+    "url": "https://grasch.njau.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国药科大学",
+    "url": "https://yjsy.cpu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "南京师范大学",
+    "url": "https://yz.njnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "安徽大学",
+    "url": "https://graschool.ahu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "合肥工业大学",
+    "url": "https://yjszs.hfut.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "福州大学",
+    "url": "https://yjsy.fzu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "南昌大学",
+    "url": "https://yjsy.ncu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "郑州大学",
+    "url": "http://gs.zzu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国石油大学（华东）",
+    "url": "https://zs.gs.upc.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中国地质大学（武汉）",
+    "url": "https://graduate.cug.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "武汉理工大学",
+    "url": "https://gd.whut.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "华中农业大学",
+    "url": "https://yjs.hzau.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "华中师范大学",
+    "url": "https://gs.ccnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "中南财经政法大学",
+    "url": "https://yzb.zuel.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "湖南师范大学",
+    "url": "https://yjsy.hunnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "暨南大学",
+    "url": "https://yz.jnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "华南师范大学",
+    "url": "https://yz.scnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "广西大学",
+    "url": "https://yjszs.gxu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "海南大学",
+    "url": "https://ha.hainanu.edu.cn/gs/"
+  },
+  {
+    "tag": "211",
+    "name": "西南交通大学",
+    "url": "https://yz.swjtu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "西南财经大学",
+    "url": "https://yz.swufe.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "四川农业大学",
+    "url": "https://yan.sicau.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "贵州大学",
+    "url": "http://gs.gzu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "云南大学",
+    "url": "http://www.grs.ynu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "西藏大学",
+    "url": "http://yjszs.utibet.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "西北大学",
+    "url": "https://yjs.nwu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "西安电子科技大学",
+    "url": "https://yzb.xidian.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "长安大学",
+    "url": "https://yzb.chd.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "陕西师范大学",
+    "url": "https://yz.snnu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "青海大学",
+    "url": "https://yjs.qhu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "宁夏大学",
+    "url": "https://graduate.nxu.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "新疆大学",
+    "url": "http://gs.xju.edu.cn/"
+  },
+  {
+    "tag": "211",
+    "name": "石河子大学",
+    "url": "http://yz.shzu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "中国科学院大学",
+    "url": "https://admission.ucas.ac.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "首都师范大学",
+    "url": "https://grad.cnu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "外交学院",
+    "url": "https://yjszs.cfau.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "中国人民公安大学",
+    "url": "https://yzb.ppsuc.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "中国音乐学院",
+    "url": "https://yjsy.ccmusic.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "中央美术学院",
+    "url": "https://www.cafa.edu.cn/sp/education/shome/yjs/index.html"
+  },
+  {
+    "tag": "双一流",
+    "name": "中央戏剧学院",
+    "url": "http://www.zhongxi.cn/zsjy/yjszs.htm"
+  },
+  {
+    "tag": "双一流",
+    "name": "天津工业大学",
+    "url": "https://yjsb.tiangong.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "天津中医药大学",
+    "url": "https://yjsy.tjutcm.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "山西大学",
+    "url": "https://yjszsw.sxu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "上海海洋大学",
+    "url": "https://yjs.shou.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "上海中医药大学",
+    "url": "https://yjsy.shutcm.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "上海体育学院",
+    "url": "https://yjsc.sus.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "上海音乐学院",
+    "url": "https://yjsb.shcmusic.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "上海科技大学",
+    "url": "https://yanzhao.shanghaitech.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南京林业大学",
+    "url": "https://yzb.njfu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南京信息工程大学",
+    "url": "https://yzb.nuist.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南京邮电大学",
+    "url": "https://yzb.njupt.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南京医科大学",
+    "url": "https://yjsy.njmu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南京中医药大学",
+    "url": "https://gra.njucm.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "中国美术学院",
+    "url": "https://zb.caa.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "宁波大学",
+    "url": "https://graduate.nbu.edu.cn/zsgz/zssy.htm"
+  },
+  {
+    "tag": "双一流",
+    "name": "河南大学",
+    "url": "https://grs.henu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "湘潭大学",
+    "url": "https://yjsc.xtu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "华南农业大学",
+    "url": "https://yzb.scau.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "广州医科大学",
+    "url": "https://yjs.gzhmu.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南方科技大学",
+    "url": "https://gs.sustech.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "西南石油大学",
+    "url": "https://www.swpu.edu.cn/gs/"
+  },
+  {
+    "tag": "双一流",
+    "name": "成都理工大学",
+    "url": "https://www.gra.cdut.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "成都中医药大学",
+    "url": "https://yjs.cdutcm.edu.cn/"
+  },
+  {
+    "tag": "双一流",
+    "name": "空军军医大学",
+    "url": "https://www.fmmu.edu.cn/yjszs/"
+  },
+  {
+    "tag": "双一流",
+    "name": "南方医科大学",
+    "url": "https://yjsy.smu.edu.cn/"
+  }
+]

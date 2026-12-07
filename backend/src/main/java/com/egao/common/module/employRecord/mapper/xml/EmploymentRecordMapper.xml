@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.egao.common.module.employRecord.mapper.EmploymentRecordMapper">
+
+    <select id="listAdmin" resultType="com.egao.common.module.employRecord.entity.EmployRecordVO">
+        select a.id as id, ss.sign_category, ss.sign_state, b.pyfs,
+        case when (ss.sign_category &lt;&gt; '70' or b.pyfs = '20') then 1 else 0 end as employFlag,
+        case when b.pyfs = '20' then '10' else ss.sign_category end as employmentType,
+        case when (ss.sign_state = '8' or b.pyfs = '20') then 1 else 0 end as signFlag,
+        a.dorm_no as dormNo, a.region_type as regionType,
+        b.college_user_id as collegeUserId, h.name as collegeUserName,
+        a.unemployment_type as unemploymentType, a.create_time as createTime, a.update_time as updateTime,
+        b.xh as xh, b.xm as xm, b.xb, b.year_id as yearId, b.bjhm, b.mobile, c.code as collegeCode, c.name as collegeName,
+        d.code as majorCode, d.name as majorName, b.mz, e.label as mzLabel, b.syszd, g.label as syszdLabel,
+        b.knslb, f.label as knslbLabel, b.sign_flag as troubleFlag
+        from employment_record a
+        left join student b
+        on a.student_id = b.id
+        and b.deleted = 0
+        left join student_sign ss
+        on a.student_id = ss.student_id
+        and ss.deleted = 0
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.dispatch_state = '4'
+        left join sys_college c
+        on b.college_code = c.code
+        and c.deleted = 0
+        left join sys_major d
+        on b.major_code = d.code
+        and d.college_code = c.code
+        and d.deleted = 0
+        left join sys_dict e
+        on b.mz = e.value
+        and e.type = 'mz'
+        left join sys_dict f
+        on b.knslb = f.value
+        and f.type = 'knslb'
+        left join sys_dict g
+        on b.syszd = g.value
+        and g.type = 'syszd'
+        left join sys_user h
+        on b.college_user_id = h.user_id
+        and h.deleted = 0
+        where a.deleted = 0
+        and b.college_code is not null
+        and b.major_code is not null
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.yearId != null">
+                AND b.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null or page.pageData.secCollegeCode != null">
+                AND (
+                <if test="page.pageData.collegeCode != null">
+                    c.code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCode != null and page.pageData.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="page.pageData.secCollegeCode != null">
+                    c.code = #{page.pageData.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND d.code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.con != null">
+                AND (b.xh LIKE CONCAT('%', #{page.pageData.con} ,'%') OR
+                b.xm LIKE CONCAT('%', #{page.pageData.con} ,'%')
+                )
+            </if>
+            <if test="page.pageData.employFlag == 2">
+                AND (ifnull(ss.sign_category, '70') = '70' and ifnull(b.pyfs, '10') &lt;&gt; '20')
+            </if>
+            <if test="page.pageData.employFlag == 1">
+                AND (ss.sign_category &lt;&gt; '70' or b.pyfs = '20')
+            </if>
+            <if test="page.pageData.employmentType != null">
+                AND a.employment_type = #{page.pageData.employmentType}
+            </if>
+            <if test="page.pageData.signFlag == 2">
+                AND (ifnull(ss.sign_state, '0') &lt;&gt; '8' and ifnull(b.pyfs, '10') &lt;&gt; '20')
+            </if>
+            <if test="page.pageData.signFlag == 1">
+                AND (ss.sign_state = '8' or b.pyfs = '20')
+            </if>
+            <if test="page.pageData.unemploymentType != null">
+                AND a.unemployment_type = #{page.pageData.unemploymentType}
+            </if>
+            <if test="page.pageData.troubleFlag != null">
+                AND b.sign_flag = #{page.pageData.troubleFlag}
+            </if>
+            <if test="page.pageData.updateTimeStart !=null">
+                AND a.update_time &gt;= #{page.pageData.updateTimeStart}
+            </if>
+            <if test="page.pageData.updateTimeEnd !=null">
+                AND a.update_time &lt;= #{page.pageData.updateTimeEnd}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND b.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND b.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+        </if>
+    </select>
+
+    <select id="readByUser" resultType="com.egao.common.module.employRecord.entity.EmployRecordVO">
+        select a.id as id, a.employ_flag as employFlag,
+        select a.id as id, ss.sign_category, ss.sign_state, b.pyfs,
+        case when (ss.sign_category &lt;&gt; '70' or b.pyfs = '20') then 1 else 0 end as employFlag,
+        case when b.pyfs = '20' then '10' else ss.sign_category end as employmentType,
+        case when (ss.sign_state = '8' or b.pyfs = '20') then 1 else 0 end as signFlag,
+        a.dorm_no as dormNo, a.region_type as regionType,
+        b.college_user_id as collegeUserId, h.name as collegeUserName,
+        a.unemployment_type as unemploymentType, a.create_time as createTime, a.update_time as updateTime,
+        b.xh as xh, b.xm as xm, b.xb, b.year_id as yearId, b.bjhm, b.mobile, c.code as collegeCode, c.name as collegeName,
+        d.code as majorCode, d.name as majorName, b.mz, e.label as mzLabel, b.syszd, g.label as syszdLabel,
+        b.knslb, f.label as knslbLabel, a.offer_info as offerInfo, a.unemployment_note as unemploymentNote,
+        a.guidance_info as guidanceInfo, a.track_will as trackWill, a.track2, a.track34, a.track56, a.track78,
+        a.postgrad_progress as postgradProgress, a.postgrad_info as postgradInfo, a.job_recmd as jobRecmd
+        from employment_record a
+        left join student b
+        on a.student_id = b.id
+        and b.deleted = 0
+        left join student_sign ss
+        on a.student_id = ss.student_id
+        and ss.deleted = 0
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.dispatch_state = '4'
+        left join sys_college c
+        on b.college_code = c.code
+        and c.deleted = 0
+        left join sys_major d
+        on b.major_code = d.code
+        and d.college_code = c.code
+        and d.deleted = 0
+        left join sys_dict e
+        on b.mz = e.value
+        and e.type = 'mz'
+        left join sys_dict f
+        on b.knslb = f.value
+        and f.type = 'knslb'
+        left join sys_dict g
+        on b.syszd = g.value
+        and g.type = 'syszd'
+        left join sys_user h
+        on b.college_user_id = h.user_id
+        and h.deleted = 0
+        where a.deleted = 0
+        and a.user_id = #{userId}
+        limit 1
+    </select>
+
+    <select id="readById" resultType="com.egao.common.module.employRecord.entity.EmployRecordVO">
+        select a.id as id, ss.sign_category, ss.sign_state, b.pyfs,
+        case when (ss.sign_category &lt;&gt; '70' or b.pyfs = '20') then 1 else 0 end as employFlag,
+        case when b.pyfs = '20' then '10' else ss.sign_category end as employmentType,
+        case when (ss.sign_state = '8' or b.pyfs = '20') then 1 else 0 end as signFlag,
+        a.dorm_no as dormNo, a.region_type as regionType,
+        b.college_user_id as collegeUserId, h.name as collegeUserName,
+        a.unemployment_type as unemploymentType, a.create_time as createTime, a.update_time as updateTime,
+        b.xh as xh, b.xm as xm, b.xb, b.year_id as yearId, b.bjhm, b.mobile, c.code as collegeCode, c.name as collegeName,
+        d.code as majorCode, d.name as majorName, b.mz, e.label as mzLabel, b.syszd, g.label as syszdLabel,
+        b.knslb, f.label as knslbLabel, a.offer_info as offerInfo, a.unemployment_note as unemploymentNote,
+        a.guidance_info as guidanceInfo, a.track_will as trackWill, a.track2, a.track34, a.track56, a.track78,
+        a.postgrad_progress as postgradProgress, a.postgrad_info as postgradInfo, a.job_recmd as jobRecmd
+        from employment_record a
+        left join student b
+        on a.student_id = b.id
+        and b.deleted = 0
+        left join student_sign ss
+        on a.student_id = ss.student_id
+        and ss.deleted = 0
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.dispatch_state = '4'
+        left join sys_college c
+        on b.college_code = c.code
+        and c.deleted = 0
+        left join sys_major d
+        on b.major_code = d.code
+        and d.college_code = c.code
+        and d.deleted = 0
+        left join sys_dict e
+        on b.mz = e.value
+        and e.type = 'mz'
+        left join sys_dict f
+        on b.knslb = f.value
+        and f.type = 'knslb'
+        left join sys_dict g
+        on b.syszd = g.value
+        and g.type = 'syszd'
+        left join sys_user h
+        on b.college_user_id = h.user_id
+        and h.deleted = 0
+        where a.deleted = 0
+        and a.id = #{id}
+        limit 1
+    </select>
+
+    <select id="export" resultType="com.egao.common.module.employRecord.entity.EmployRecordVO">
+        select a.id as id,  ss.sign_category, ss.sign_state, b.pyfs,
+        case when (ss.sign_category &lt;&gt; '70' or b.pyfs = '20') then 1 else 0 end as employFlag,
+        case when b.pyfs = '20' then '10' else ss.sign_category end as employmentType,
+        case when (ss.sign_state = '8' or b.pyfs = '20') then 1 else 0 end as signFlag,
+        a.dorm_no as dormNo, a.region_type as regionType,
+        b.college_user_id as collegeUserId, h.name as collegeUserName,
+        a.unemployment_type as unemploymentType, a.create_time as createTime, a.update_time as updateTime,
+        b.xh as xh, b.xm as xm, b.xb, b.year_id as yearId, b.bjhm, b.mobile, c.code as collegeCode, c.name as collegeName,
+        d.code as majorCode, d.name as majorName, b.mz, e.label as mzLabel, b.syszd, g.label as syszdLabel,
+        b.knslb, f.label as knslbLabel, a.offer_info as offerInfo, a.unemployment_note as unemploymentNote,
+        a.guidance_info as guidanceInfo, a.track_will as trackWill, a.track2, a.track34, a.track56, a.track78,
+        a.postgrad_progress as postgradProgress, a.postgrad_info as postgradInfo, a.job_recmd as jobRecmd, b.sign_flag as troubleFlag
+        from employment_record a
+        left join student b
+        on a.student_id = b.id
+        and b.deleted = 0
+        left join student_sign ss
+        on a.student_id = ss.student_id
+        and ss.deleted = 0
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.dispatch_state = '4'
+        left join sys_college c
+        on b.college_code = c.code
+        and c.deleted = 0
+        left join sys_major d
+        on b.major_code = d.code
+        and d.college_code = c.code
+        and d.deleted = 0
+        left join sys_dict e
+        on b.mz = e.value
+        and e.type = 'mz'
+        left join sys_dict f
+        on b.knslb = f.value
+        and f.type = 'knslb'
+        left join sys_dict g
+        on b.syszd = g.value
+        and g.type = 'syszd'
+        left join sys_user h
+        on b.college_user_id = h.user_id
+        and h.deleted = 0
+        where a.deleted = 0
+        and b.college_code is not null
+        and b.major_code is not null
+        <if test="param != null">
+            <if test="param.yearId != null">
+                AND b.year_id = #{param.yearId}
+            </if>
+            <if test="param.collegeCode != null or param.secCollegeCode != null">
+                AND (
+                <if test="param.collegeCode != null">
+                    c.code = #{param.collegeCode}
+                </if>
+                <if test="param.collegeCode != null and param.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="param.secCollegeCode != null">
+                    c.code = #{param.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="param.majorCode != null">
+                AND d.code = #{param.majorCode}
+            </if>
+            <if test="param.con != null">
+                AND (b.xh LIKE CONCAT('%', #{param.con} ,'%') OR
+                b.xm LIKE CONCAT('%', #{param.con} ,'%')
+                )
+            </if>
+            <if test="param.employFlag == 2">
+                AND (ifnull(ss.sign_category, '70') = '70' and ifnull(b.pyfs, '10') &lt;&gt; '20')
+            </if>
+            <if test="param.employFlag == 1">
+                AND (ss.sign_category &lt;&gt; '70' or b.pyfs = '20')
+            </if>
+            <if test="param.employmentType != null">
+                AND a.employment_type = #{page.pageData.employmentType}
+            </if>
+            <if test="param.signFlag == 2">
+                AND (ifnull(ss.sign_state, '0') &lt;&gt; '8' and ifnull(b.pyfs, '10') &lt;&gt; '20')
+            </if>
+            <if test="param.signFlag == 1">
+                AND (ss.sign_state = '8' or b.pyfs = '20')
+            </if>
+            <if test="param.unemploymentType != null">
+                AND a.unemployment_type = #{param.unemploymentType}
+            </if>
+            <if test="param.troubleFlag != null">
+                AND b.sign_flag = #{param.troubleFlag}
+            </if>
+            <if test="param.updateTimeStart !=null">
+                AND a.update_time &gt;= #{param.updateTimeStart}
+            </if>
+            <if test="param.updateTimeEnd !=null">
+                AND a.update_time &lt;= #{param.updateTimeEnd}
+            </if>
+            <if test="param.degree != null">
+                AND b.degree = #{param.degree}
+            </if>
+            <if test="param.collegeUserId != null">
+                AND b.college_user_id = #{param.collegeUserId}
+            </if>
+        </if>
+    </select>
+
+</mapper>

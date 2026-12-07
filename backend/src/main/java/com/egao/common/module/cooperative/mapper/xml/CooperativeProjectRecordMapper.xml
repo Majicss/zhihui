@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cooperative.mapper.CooperativeProjectRecordMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectRecordListVO">
+        SELECT
+        cpr.id,
+        cpr.cooperative_project_activity_id,
+        cpr.role,
+        cpr.operate,
+        cpr.content,
+        cpr.create_time,
+        cpa.type type,
+        cpa.title title,
+        su.name createBy
+        FROM cooperative_project_record cpr
+        LEFT JOIN sys_user su ON su.user_id = cpr.create_by
+        LEFT JOIN cooperative_project_activity cpa ON cpa.id = cpr.cooperative_project_activity_id
+        WHERE cpr.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.cooperativeProjectId != null">
+                AND cpr.cooperative_project_id = #{page.pageData.cooperativeProjectId}
+            </if>
+            <if test="page.pageData.cooperativeProjectActivityId != null">
+                AND cpr.cooperative_project_activity_id = #{page.pageData.cooperativeProjectActivityId}
+            </if>
+            <if test="page.pageData.operate != null">
+                AND cpr.operate = #{page.pageData.operate}
+            </if>
+        </if>
+        ORDER BY cpr.create_time DESC
+    </select>
+
+</mapper>

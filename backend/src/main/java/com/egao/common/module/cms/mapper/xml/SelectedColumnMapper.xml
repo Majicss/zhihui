@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.egao.common.module.cms.mapper.SelectedColumnMapper">
+
+
+    <select id="listPage" resultType="com.egao.common.module.cms.entity.vo.SelectedColumnListVO">
+        SELECT
+            sc.id,
+            sc.title,
+            sc.hits,
+            sc.create_time
+        FROM
+            selected_column sc
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND deleted = 0
+                </if>
+                <if test="page.pageData.title != null">
+                    AND sc.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+                </if>
+            </if>
+        </where>
+        ORDER BY sc.create_time DESC
+    </select>
+</mapper>
+

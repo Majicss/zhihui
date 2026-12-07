@@ -1,0 +1,63 @@
+package ${package.Controller};
+
+import com.egao.common.core.web.BaseController;
+import com.egao.common.core.web.JsonResult;
+import com.egao.common.core.web.PageParam;
+import com.egao.common.core.web.PageResult;
+import ${package.Entity}.${entity};
+import ${package.Service}.${table.serviceName};
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import javax.servlet.http.HttpServletRequest;
+
+/**
+ * ${table.comment} 控制器
+ *
+ * @author ${author}
+ */
+@Api(tags = "${table.comment}管理")
+@RestController
+@RequestMapping("${api}")
+public class ${table.controllerName} extends BaseController {
+
+    private ${table.serviceName} ${table.entityPath}Service;
+
+    @Autowired
+    public ${table.controllerName}(${table.serviceName} ${table.entityPath}Service){
+        this.${table.entityPath}Service = ${table.entityPath}Service;
+    }
+
+    @ApiOperation("查询列表${table.comment}")
+    @GetMapping("/${table.entityPath}/list")
+    public PageResult<${entity}> list(HttpServletRequest request) {
+        PageParam<${entity}> pageParam = new PageParam<>(request);
+        return ${table.entityPath}Service.list(pageParam);
+    }
+
+    @ApiOperation("查询单个${table.comment}")
+    @GetMapping("/${table.entityPath}/read/{id}")
+    public JsonResult read(@PathVariable("id") Integer id) {
+        return ${table.entityPath}Service.read(id);
+    }
+
+    @ApiOperation("添加${table.comment}")
+    @PostMapping("/${table.entityPath}/add")
+    public JsonResult add(@RequestBody ${entity} model) {
+    return ${table.entityPath}Service.add(model);
+    }
+
+    @ApiOperation("修改${table.comment}")
+    @PostMapping("/${table.entityPath}/update")
+    public JsonResult update(@RequestBody ${entity} model) {
+    return ${table.entityPath}Service.update(model);
+    }
+
+    @ApiOperation("删除${table.comment}")
+    @GetMapping("/${table.entityPath}/delete/{ids}")
+    public JsonResult delete(@PathVariable("ids") Integer[] ids) {
+        return ${table.entityPath}Service.delete(ids);
+    }
+
+}

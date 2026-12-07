@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.validate.mapper.ValidateRuleMapper">
+
+    <select id="listRel" resultType="com.egao.common.module.validate.entity.ValidateRule">
+        SELECT
+        a.*,
+        b.label moduleLabel
+        FROM validate_rule a
+        LEFT JOIN sys_dict b ON b.type = 'validate_rule_module' AND b.value = a.module
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND a.deleted = 0
+                </if>
+                <if test="page.pageData.module != null">
+                    AND a.module = #{page.pageData.module}
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <select id="listPage" resultType="com.egao.common.module.validate.entity.ValidateRule">
+        SELECT
+        *
+        FROM
+        validate_rule
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND deleted = 0
+                </if>
+                <if test="page.pageData.titleCode != null">
+                    AND title_code LIKE CONCAT('%', #{page.pageData.titleCode}, '%')
+                </if>
+                <if test="page.pageData.titleText != null">
+                    AND title_text LIKE CONCAT('%', #{page.pageData.titleText}, '%')
+                </if>
+                <if test="page.pageData.resultCode != null">
+                    AND result_code LIKE CONCAT('%', #{page.pageData.resultCode}, '%')
+                </if>
+                <if test="page.pageData.resultText != null">
+                    AND result_text LIKE CONCAT('%', #{page.pageData.resultText}, '%')
+                </if>
+                <if test="page.pageData.module != null">
+                    AND module LIKE CONCAT('%', #{page.pageData.module}, '%')
+                </if>
+            </if>
+        </where>
+    </select>
+
+</mapper>

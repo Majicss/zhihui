@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.counsel.mapper.CounselStudentMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.counsel.entity.CounselStudent">
+        SELECT
+        cs.*,
+        c.state counselState,
+        c.cancel counselCancel,
+        c.counsel_date counselDate,
+        c.counsel_time counselTime,
+        s.xh xh,
+        s.xm xm,
+        xbDict.label xb,
+        xlDict.label xl,
+        c.counsel_type counselType,
+        s.mobile mobile,
+        s.email email,
+        college.name collegeName,
+        major.name majorName,
+        ct.name teacherName,
+        ct.content teacherContent,
+        csf.create_time feedbackTime
+        FROM counsel_student cs
+        LEFT JOIN student s ON s.id = cs.student_id
+        LEFT JOIN counsel c ON c.id = cs.counsel_id
+        LEFT JOIN counsel_student_feedback csf ON csf.counsel_student_id = cs.id
+        LEFT JOIN sys_dict xbDict ON xbDict.type = 'xb' AND xbDict.value = s.xb
+        LEFT JOIN sys_dict xlDict ON xlDict.type = 'xl' AND xlDict.value = s.xl
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        LEFT JOIN counsel_teacher ct ON ct.id = cs.counsel_teacher_id
+        LEFT JOIN sys_user u ON u.user_id = ct.user_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                <if test="page.pageData.deleted == null">
+                    AND cs.deleted = 0
+                </if>
+                <if test="page.pageData.counselTeacherId != null">
+                    AND cs.counsel_teacher_id = #{page.pageData.counselTeacherId}
+                </if>
+                <if test="page.pageData.studentId != null">
+                    AND cs.student_id = #{page.pageData.studentId}
+                </if>
+                <if test="page.pageData.id != null">
+                    AND cs.id = #{page.pageData.id}
+                </if>
+                <if test="page.pageData.name != null">
+                    AND (
+                    s.xh LIKE CONCAT('%', #{page.pageData.name}, '%') OR
+                    s.xm LIKE CONCAT('%', #{page.pageData.name}, '%') OR
+                    xbDict.label LIKE CONCAT('%', #{page.pageData.name}, '%') OR
+                    xlDict.label LIKE CONCAT('%', #{page.pageData.name}, '%') OR
+                    s.mobile LIKE CONCAT('%', #{page.pageData.name}, '%') OR
+                    s.email LIKE CONCAT('%', #{page.pageData.name}, '%') OR
+                    college.name LIKE CONCAT('%', #{page.pageData.name}, '%')
+                    )
+                </if>
+                <if test="page.pageData.counselDate != null">
+                    AND c.counsel_date = #{page.pageData.counselDate}
+                </if>
+            </if>
+        </where>
+        ORDER BY cs.create_time DESC
+    </select>
+
+    <select id="listBigData" resultType="com.egao.common.module.counsel.entity.CounselStudent">
+        SELECT cs.id,
+               c.counsel_type,
+               c.counsel_date
+        FROM counsel_student cs
+                 LEFT JOIN counsel c ON c.id = cs.counsel_id
+        WHERE cs.deleted = 0
+          AND cs.state = 1
+        AND c.counsel_date <![CDATA[>=]]> #{startDate}
+        AND c.counsel_date <![CDATA[<=]]> #{endDate}
+    </select>
+
+</mapper>

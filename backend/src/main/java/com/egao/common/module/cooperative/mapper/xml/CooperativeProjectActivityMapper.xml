@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cooperative.mapper.CooperativeProjectActivityMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectActivityListVO">
+        SELECT
+        cpa.id,
+        cpa.type,
+        cpa.cooperative_project_id,
+        cpa.state,
+        cpa.state_content,
+        cpa.release_state,
+        cpa.release_time,
+        cpa.title_plan,
+        cpa.budget,
+        cpa.plan,
+        cpa.title,
+        cpa.hits,
+        cpa.address,
+        cpa.number,
+        cpa.close_time,
+        cpa.start_time,
+        cpa.end_time,
+        cpa.img,
+        cpa.qr_code,
+        cpa.create_time,
+        COUNT(IF(cpas.deleted = 0, true, null)) stateCount,
+        COUNT(IF(cpas.deleted = 0 AND cpas.state = '0', true, null)) stateActualCount,
+        COUNT(IF(cpas.deleted = 0 AND cpas.state = '1', true, null)) stateCancelCount,
+        COUNT(IF(cpas.deleted = 0 AND cpas.sign = '0', true, null)) signCount
+        FROM cooperative_project_activity cpa
+        LEFT JOIN cooperative_project_activity_student cpas ON cpas.cooperative_project_activity_id = cpa.id
+        WHERE cpa.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.cooperativeProjectId != null">
+                AND cpa.cooperative_project_id = #{page.pageData.cooperativeProjectId}
+            </if>
+            <if test="page.pageData.type != null">
+                AND cpa.type = #{page.pageData.type}
+            </if>
+            <if test="page.pageData.state != null">
+                AND cpa.state = #{page.pageData.state}
+            </if>
+            <if test="page.pageData.releaseState != null">
+                AND cpa.release_state = #{page.pageData.releaseState}
+            </if>
+        </if>
+        GROUP BY cpa.id
+        ORDER BY cpa.create_time DESC
+    </select>
+
+    <select id="listPagePublicity"
+            resultType="com.egao.common.module.cooperative.entity.vo.CooperativeProjectActivityListVO">
+        SELECT cpa.id,
+               cpa.type,
+               cpa.title,
+               cpa.address,
+               cpa.start_time,
+               cpa.img,
+               cpa.create_time,
+               cp.title titleProject
+        FROM cooperative_project_activity cpa
+                 LEFT JOIN cooperative_project cp ON cp.id = cpa.cooperative_project_id
+        WHERE cpa.deleted = 0
+          AND cp.deleted = 0
+          AND cpa.state = #{page.pageData.state}
+          AND cpa.release_state = #{page.pageData.releaseState}
+        <if test="page.pageData.type != null">
+            AND cpa.type = #{page.pageData.type}
+        </if>
+        <if test="page.pageData.title != null">
+            AND cpa.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+        </if>
+        ORDER BY cpa.create_time DESC
+    </select>
+
+
+</mapper>

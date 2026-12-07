@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentSignBlankMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.vo.StudentSignBlankListVO">
+        SELECT
+        ssb.id,
+        ssb.company_name,
+        ssb.check_state,
+        ssb.sign_state,
+        ssb.create_time,
+        ssb.img_url,
+        ssb.check_content,
+        sc.name collegeName,
+        su.name createBy,
+        s.year_id,
+        s.xh,
+        s.xm
+        FROM student_sign_blank ssb
+        LEFT JOIN student s ON s.id = ssb.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        LEFT JOIN sys_user su ON su.user_id = ssb.create_by
+        WHERE ssb.deleted = 0
+        AND s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.studentId != null">
+                AND ssb.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.collegeCodes != null and page.pageData.collegeCodes.size() > 0">
+                AND s.college_code IN
+                <foreach collection="page.pageData.collegeCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.checkState != null">
+                AND ssb.check_state = #{page.pageData.checkState}
+            </if>
+            <if test="page.pageData.signState != null">
+                AND ssb.sign_state = #{page.pageData.signState}
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND ssb.company_name LIKE CONCAT('%', #{page.pageData.companyName} ,'%')
+            </if>
+        </if>
+        ORDER BY ssb.create_time DESC
+    </select>
+
+    <select id="countSignBlank"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignBlankCountStatistics">
+        SELECT
+        sc.name AS collegeName,
+        sc.code AS collegeCode,
+        COUNT(*) AS totalCount
+        FROM student_sign_blank ssb
+        LEFT JOIN student s ON s.id = ssb.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        LEFT JOIN sys_user su ON su.user_id = ssb.create_by
+        WHERE ssb.deleted = 0
+        AND s.deleted = 0
+        <if test="params != null">
+            <if test="params.yearId != null">
+                AND s.year_id = #{params.yearId}
+            </if>
+            <if test="params.collegeCode != null or params.secCollegeCode != null">
+                AND sc.code IN (
+                <if test="params.collegeCode != null">
+                    #{params.collegeCode}
+                </if>
+                <if test="params.collegeCode != null and params.secCollegeCode != null">
+                    ,
+                </if>
+                <if test="params.secCollegeCode != null">
+                    #{params.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="params.degree != null">
+                AND s.degree = #{params.degree}
+            </if>
+            <if test="params.checkState != null">
+                AND ssb.check_state = #{params.checkState}
+            </if>
+            <if test="params.signState != null">
+                AND ssb.sign_state = #{params.signState}
+            </if>
+        </if>
+        GROUP BY sc.code
+    </select>
+
+</mapper>

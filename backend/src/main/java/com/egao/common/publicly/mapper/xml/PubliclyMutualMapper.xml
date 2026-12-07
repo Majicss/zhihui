@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyMutualMapper">
+
+    <select id="listPage" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        *
+        FROM
+        (
+        SELECT
+        m.id,
+        m.title,
+        m.company_name,
+        m.start_time holdTime,
+        m.hits,
+        CASE
+        WHEN m.start_time > now() THEN 0
+        ELSE 1 END AS timeState,
+        m.field_name holdAddress
+        FROM
+        mutual m
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND m.deleted = 0 AND m.start_time IS NOT NULL
+            </if>
+            <if test="page.pageData.title != null">
+                AND m.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.companyName != null">
+                AND m.company_name LIKE CONCAT('%', #{page.pageData.companyName}, '%')
+            </if>
+            <if test="page.pageData.beginOfDay != null">
+                AND m.start_time <![CDATA[ >= ]]> #{page.pageData.beginOfDay}
+            </if>
+            <if test="page.pageData.endOfDay != null">
+                AND m.start_time <![CDATA[ <= ]]> #{page.pageData.endOfDay}
+            </if>
+            <if test="page.pageData.holdAddress != null">
+                AND m.field_name LIKE CONCAT('%', #{page.pageData.holdAddress}, '%')
+            </if>
+        </where>
+        ORDER BY
+        m.start_time <![CDATA[ <= ]]>  now(),
+        if(m.start_time  <![CDATA[ <= ]]>  now() ,0,start_time),
+        m.start_time DESC
+        ) t
+        <where>
+            <if test="page.pageData.state != null">
+                AND t.timeState = #{page.pageData.state}
+            </if>
+        </where>
+    </select>
+
+    <select id="listApplyPage" resultType="com.egao.common.publicly.entity.PubliclyMutualCompanyVO">
+        SELECT
+        ma.company_id,
+        c.name AS "companyName",
+        dictIndustry.label AS "industry",
+        dictScale.label AS "scale",
+        ma.number_plate,
+        ma.id AS "mutualApplyId"
+        FROM
+        mutual_apply ma
+        LEFT JOIN company c ON ma.company_id = c.id
+        LEFT JOIN sys_dict dictIndustry ON dictIndustry.value = c.industry AND dictIndustry.type = 'company_industry'
+        LEFT JOIN sys_dict dictScale ON dictScale.value = c.scale AND dictScale.type = 'company_scale'
+        <where>
+                AND ma.deleted = 0
+                AND ma.state = '1'
+                AND ma.invalid = 0
+            <if test="id != null">
+                AND ma.mutual_id = #{id}
+            </if>
+        </where>
+        ORDER BY ma.number_plate ASC
+    </select>
+
+    <select id="coutApply" resultType="com.egao.common.publicly.entity.PubliclyMutualApplyVO">
+        SELECT
+        m.company_number AS "applyAllNum",
+        (SELECT COUNT(ma1.id) FROM mutual_apply ma1 WHERE ma1.mutual_id = #{id} AND ma1.invalid = 0 AND (ma1.state = "0" OR ma1.state = "1")) AS "applyNum",
+        (SELECT COUNT(ma2.id) FROM mutual_apply ma2 WHERE ma2.mutual_id = #{id} AND ma2.invalid = 0 AND ma2.state = "1") AS "auditApproveNum",
+        (SELECT COUNT(ma3.id) from mutual_apply ma3 where ma3.mutual_id = #{id} AND ma3.invalid = 0 ) AS "cancelNumber"
+        FROM
+        mutual m
+        WHERE m.id = #{id}
+    </select>
+
+    <select id="getApply" resultType="com.egao.common.module.company.entity.vo.MutualApplyFormVO">
+        SELECT
+        ma.title,
+        ma.create_time,
+        ma.valid_time,
+        ma.area,
+        ma.company_id,
+        c.name companyName,
+        ma.job_name,
+        ma.number,
+        ma.majors,
+        ma.education,
+        ma.recruit_mobile,
+        ma.recruit_website,
+        ma.recruit_contact,
+        ma.email,
+        ma.content
+        FROM
+        mutual_apply ma
+        LEFT JOIN company c ON ma.company_id = c.id
+        WHERE
+        ma.mutual_id = #{mutualId} AND ma.company_id = #{companyId}
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        mutual
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+        </where>
+    </select>
+
+</mapper>

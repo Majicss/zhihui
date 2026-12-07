@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentSignAlterMapper">
+
+    <select id="listByStudentSignId" resultType="com.egao.common.module.student.entity.StudentSignAlter">
+        SELECT
+        ssa.*,
+        u.name name
+        FROM student_sign_alter ssa
+        LEFT JOIN sys_user u ON u.user_id = ssa.create_by
+        WHERE ssa.deleted = 0
+        AND ssa.student_sign_id = #{studentSignId}
+        ORDER BY ssa.create_time DESC
+    </select>
+
+</mapper>

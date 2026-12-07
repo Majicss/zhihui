@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.world.mapper.WorldGameArticleMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.world.entity.WorldGameArticle">
+        SELECT
+        wga.id id,
+        wga.title title,
+        wga.hits hits,
+        wga.sort sort,
+        wga.img_url imgUrl,
+        wga.create_time createTime,
+        su.name createByName
+        FROM world_game_article wga
+        LEFT JOIN sys_user su ON su.user_id = wga.create_by
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND wga.deleted = 0
+            </if>
+            <if test="page.pageData.title != null">
+                AND wga.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+            <if test="page.pageData.createBy != null">
+                AND wga.create_by = #{page.pageData.createBy}
+            </if>
+        </where>
+    </select>
+
+    <select id="initIndex" resultType="com.egao.common.module.world.entity.WorldGameArticle">
+        SELECT
+            wga.id ,
+            wga.title ,
+            wga.content,
+            wga.create_time createTime
+        FROM
+            world_game_article wga
+        WHERE
+            wga.deleted = 0
+        ORDER BY
+            wga.create_time limit #{start}, #{end}
+    </select>
+</mapper>

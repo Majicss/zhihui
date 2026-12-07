@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.cooperative.mapper.CooperativeProjectBannerMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.cooperative.entity.CooperativeProjectBanner">
+        SELECT * FROM cooperative_project_banner
+        WHERE deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.state != null">
+                AND state = #{page.pageData.state}
+            </if>
+            <if test="page.pageData.title != null">
+                AND title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+        </if>
+        ORDER BY sort IS NULL, sort ASC, create_time DESC
+    </select>
+
+</mapper>

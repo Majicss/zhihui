@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyMatchingMapper">
+
+    <select id="listRecruit" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        pm.id,
+        r.title,
+        r.company_name,
+        r.valid_time AS "holdTime",
+        r.hits,
+        pm.matching,
+        CASE
+        WHEN r.valid_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM push_msg pm
+        LEFT JOIN recruit r ON pm.business_id = r.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '1' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.xh != null and page.pageData.xh != ''">
+                AND pm.xh = #{page.pageData.xh}
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="page.pageData.pushDateStart != null">
+                AND pm.push_date &gt;= #{param.pushDateStart}
+            </if>
+            <if test="page.pageData.pushDateEnd != null">
+                AND pm.push_date &lt;= #{param.pushDateEnd}
+            </if>
+        </where>
+    </select>
+
+    <select id="listPreach" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        pm.id,
+        p.title,
+        p.company_name,
+        p.hold_time,
+        f.name AS "holdAddress",
+        p.hits,
+        pm.matching,
+        CASE
+        WHEN p.hold_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM push_msg pm
+        LEFT JOIN preach p ON pm.business_id = p.id
+        LEFT JOIN field f on f.id = p.field_id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '2' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.xh != null and page.pageData.xh != ''">
+                AND pm.xh = #{page.pageData.xh}
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="page.pageData.pushDateStart != null">
+                AND pm.push_date &gt;= #{param.pushDateStart}
+            </if>
+            <if test="page.pageData.pushDateEnd != null">
+                AND pm.push_date &lt;= #{param.pushDateEnd}
+            </if>
+        </where>
+    </select>
+
+    <select id="listPreachCloud" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        pm.id,
+        pc.title,
+        pc.company_name,
+        pc.hold_time,
+        pc.hold_url AS "holdAddress",
+        pc.hits,
+        pm.matching,
+        CASE
+        WHEN pc.hold_time > now() THEN 0
+        ELSE 1 END AS "timeState"
+        FROM push_msg pm
+        LEFT JOIN preach_cloud pc ON pm.business_id = pc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND pm.deleted = 0 AND pm.type = '3' AND pm.push_type = '0' AND pm.company_flag = '0'
+            </if>
+            <if test="page.pageData.xh != null and page.pageData.xh != ''">
+                AND pm.xh = #{page.pageData.xh}
+            </if>
+            <if test="page.pageData.title != null and page.pageData.title != ''">
+                AND pm.title LIKE CONCAT('%',#{page.pageData.title},'%')
+            </if>
+            <if test="page.pageData.pushDateStart != null">
+                AND pm.push_date &gt;= #{param.pushDateStart}
+            </if>
+            <if test="page.pageData.pushDateEnd != null">
+                AND pm.push_date &lt;= #{param.pushDateEnd}
+            </if>
+        </where>
+    </select>
+
+    <select id="getRecruit" resultType="com.egao.common.publicly.entity.MatchingVO">
+        SELECT
+        *
+        FROM
+        recruit
+        WHERE deleted = 0 AND id = #{businessId}
+    </select>
+
+    <select id="getPreach" resultType="com.egao.common.publicly.entity.MatchingVO">
+        SELECT
+        p.*,
+        f.name holdAddress
+        FROM
+        preach p
+        LEFT JOIN field_record fr on p.id = fr.business_id  AND fr.type = 1 AND fr.deleted = 0
+        LEFT JOIN field f ON fr.field_id = f.id
+        WHERE p.id = #{businessId} AND p.deleted = 0
+    </select>
+
+    <select id="getPreachCloud" resultType="com.egao.common.publicly.entity.MatchingVO">
+        SELECT
+        *
+        FROM
+        preach_cloud
+        WHERE deleted = 0 AND id = #{businessId}
+    </select>
+</mapper>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyCalendarMapper">
+    <select id="listCareer" resultType="com.egao.common.publicly.entity.PubliclyCareerVO">
+        SELECT
+        t.id,
+        t.title,
+        t.company_name,
+        t.positionNames,
+        t.hold_time,
+        t.day,
+        t.type,
+        t.holdAddress
+        FROM
+        (
+        SELECT
+        p.id,
+        p.title,
+        p.company_name,
+        p.job_name positionNames,
+        p.hold_time,
+        DATE_FORMAT(p.hold_time,'%d') day,
+        "1" type,
+        f.name holdAddress
+        FROM
+        preach p
+        LEFT JOIN field_record fr on p.id = fr.business_id  AND fr.type = 1 AND fr.deleted = 0
+        LEFT JOIN field f ON fr.field_id = f.id
+        <where>
+             p.deleted = 0 AND p.invalid = 0 AND p.state = '1'
+            <if test="begin != null">
+                AND p.hold_time <![CDATA[ >= ]]> #{begin}
+            </if>
+            <if test="end != null">
+                AND p.hold_time <![CDATA[ <= ]]> #{end}
+            </if>
+        </where>
+        UNION all
+        SELECT
+        pc.id,
+        pc.title,
+        pc.company_name,
+        pc.job_name positionNames,
+        pc.hold_time,
+        DATE_FORMAT(pc.hold_time,'%d') day,
+        "2" type,
+        pc.hold_url holdAddress
+        FROM
+        preach_cloud pc
+        <where>
+            pc.deleted = 0 AND pc.invalid = 0 AND pc.state = '1'
+            <if test="begin != null">
+                AND pc.hold_time <![CDATA[ >= ]]> #{begin}
+            </if>
+            <if test="end != null">
+                AND pc.hold_time <![CDATA[ <= ]]> #{end}
+            </if>
+        </where>
+        UNION all
+        SELECT
+        m.id,
+        m.title,
+        m.company_name,
+        "" positionNames,
+        m.start_time holdTime,
+        DATE_FORMAT(m.start_time,'%d') day,
+        "3" type,
+        m.field_name holdAddress
+        FROM
+        mutual m
+        <where>
+            m.deleted = 0
+            <if test="begin != null">
+                AND m.start_time <![CDATA[ >= ]]> #{begin}
+            </if>
+            <if test="end != null">
+                AND m.start_time <![CDATA[ <= ]]> #{end}
+            </if>
+        </where>
+        ) t
+        ORDER BY t.hold_time ASC
+    </select>
+</mapper>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyArticleMapper">
+
+    <select id="listPage" resultType="com.egao.common.publicly.entity.ArticleVO">
+        SELECT
+        ca.id,
+        ca.title,
+        cc.name categoryName,
+        ca.hits,
+        ca.top_flag,
+        ca.img_url,
+        ca.create_time
+        FROM
+        cms_article ca
+        LEFT JOIN cms_category cc ON ca.category_id = cc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND ca.deleted = 0
+            </if>
+            <if test="page.pageData.categoryId != null">
+                AND ca.category_id = #{page.pageData.categoryId}
+            </if>
+            <if test="page.pageData.title != null">
+                AND ca.title LIKE CONCAT('%', #{page.pageData.title}, '%')
+            </if>
+        </where>
+        ORDER BY ca.top_flag DESC,ca.create_time DESC
+    </select>
+    <select id="getId" resultType="com.egao.common.publicly.entity.ArticleVO">
+        SELECT
+        id,
+        category_id,
+        title,
+        hits,
+        top_flag,
+        img_url,
+        content,
+        create_time
+        FROM cms_article
+        <where>
+            <if test="id != null">
+               AND id = #{id}
+            </if>
+            AND deleted = 0
+        </where>
+    </select>
+
+    <select id="listParticular" resultType="com.egao.common.publicly.entity.ArticleVO">
+        SELECT
+        id,
+        category_id,
+        title,
+        hits,
+        top_flag,
+        img_url,
+        content,
+        create_time
+        FROM cms_article
+        <where>
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            AND deleted = 0
+        </where>
+    </select>
+
+
+    <select id="listNotice" resultType="com.egao.common.publicly.entity.ArticleVO">
+        SELECT
+        ca.id,
+        ca.title,
+        cc.name categoryName,
+        ca.hits,
+        ca.top_flag,
+        ca.img_url,
+        ca.create_time
+        FROM
+        cms_article ca
+        LEFT JOIN cms_category cc ON ca.category_id = cc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND ca.deleted = 0 AND (ca.img_url = '' OR ca.img_url IS NULL)
+            </if>
+            <if test="page.pageData.categoryId != null">
+                AND ca.category_id = #{page.pageData.categoryId}
+            </if>
+        </where>
+        ORDER BY ca.top_flag DESC,ca.create_time DESC
+    </select>
+
+    <select id="listImg" resultType="com.egao.common.publicly.entity.ArticleVO">
+        SELECT
+        ca.id,
+        ca.title,
+        cc.name categoryName,
+        ca.hits,
+        ca.top_flag,
+        ca.img_url,
+        ca.create_time
+        FROM
+        cms_article ca
+        LEFT JOIN cms_category cc ON ca.category_id = cc.id
+        <where>
+            <if test="page != null and page.pageData != null">
+                AND ca.deleted = 0 AND ca.img_url != '' AND ca.img_url IS NOT NULL
+            </if>
+            <if test="page.pageData.categoryId != null">
+                AND ca.category_id = #{page.pageData.categoryId}
+            </if>
+        </where>
+        ORDER BY ca.top_flag DESC,ca.create_time DESC
+    </select>
+
+    <select id="allHists" resultType="java.lang.Integer">
+        SELECT
+        sum(hits)
+        FROM
+        cms_article
+        <where>
+            deleted = 0
+            <if test="createTimeMap != null">
+                <if test="createTimeMap.createTimeStart !=null">
+                    AND create_time &gt;= #{createTimeMap.createTimeStart}
+                </if>
+                <if test="createTimeMap.createTimeEnd !=null">
+                    AND create_time &lt;= #{createTimeMap.createTimeEnd}
+                </if>
+            </if>
+            <if test="listCategoryId != null and listCategoryId.size() > 0">
+                AND category_id IN
+                <foreach collection="listCategoryId" item="categoryId" index="i" open="(" close=")" separator=",">
+                    #{categoryId}
+                </foreach>
+            </if>
+        </where>
+    </select>
+</mapper>

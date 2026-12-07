@@ -1,0 +1,51 @@
+package ${package.Service};
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.egao.common.core.web.JsonResult;
+import com.egao.common.core.web.PageResult;
+import ${package.Entity}.${entity};
+import com.egao.common.core.web.PageParam;
+
+
+/**
+ * ${table.comment} 服务接口
+ * @author ${author}
+ */
+public interface ${table.serviceName} extends IService<${entity}> {
+
+    /**
+     * 查询${table.comment}列表
+     * @param page
+     * @return PageResult<${entity}>
+     */
+    PageResult<${entity}> list(PageParam<${entity}> page);
+
+    /**
+     * 根据id查询单个${table.comment}信息
+     * @param id ${table.comment}id
+     * @return JsonResult
+     */
+    JsonResult read(Integer id);
+
+    /**
+     * 添加${table.comment}
+     * @param model ${table.comment}信息
+     * @return JsonResult
+     */
+    JsonResult add(${entity} model);
+
+    /**
+     * 修改${table.comment}信息
+     * @param model ${table.comment}信息
+     * @return JsonResult
+     */
+    JsonResult update(${entity} model);
+
+    /**
+     * 根据ids删除${table.comment}
+     * @param ids ${table.comment}ids
+     * @return JsonResult
+     */
+    JsonResult delete(Integer[] ids);
+
+}

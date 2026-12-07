@@ -1,0 +1,1483 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.module.student.mapper.StudentSignMapper">
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.vo.StudentSignListVO">
+        SELECT
+        ss.id id,
+        s.xh xh,
+        s.xm xm,
+        c.name companyName,
+        ss.sign_state signState,
+        signStateDict.label signStateLabel,
+        ss.sign_way signWay,
+        signWayDict.label signWayLabel,
+        ss.sign_invited_time signInvitedTime,
+        ss.sign_expired_time signExpiredTime
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        LEFT JOIN company c ON c.id = ss.company_id
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        WHERE ss.deleted = 0
+        AND s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.company != null">
+                AND ss.company_id IS NOT NULL
+                AND ss.company_id != ''
+            </if>
+            <if test="page.pageData.userId != null">
+                AND ss.user_id = #{page.pageData.userId}
+            </if>
+            <if test="page.pageData.studentId != null">
+                AND ss.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.companyId != null">
+                AND ss.company_id = #{page.pageData.companyId}
+            </if>
+        </if>
+        ORDER BY ss.state ASC, ss.sign_invited_time DESC
+    </select>
+
+    <select id="getForm" resultType="com.egao.common.module.student.entity.StudentSign">
+        SELECT
+        ss.*,
+        s.xh xh,
+        s.xm xm,
+        s.xb xb,
+        s.xl xl,
+        s.year_id yearId,
+        college.name collegeName,
+        major.name majorName,
+        s.mobile mobile
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        LEFT JOIN sys_college college ON college.code = s.college_code
+        LEFT JOIN sys_major major ON major.code = s.major_code AND major.college_code = s.college_code
+        WHERE ss.deleted = 0
+        AND s.deleted = 0
+        <if test="state != null and state != ''">
+            AND ss.state = #{state}
+        </if>
+        <if test="id != null">
+            AND ss.id = #{id}
+        </if>
+        <if test="userId != null">
+            AND ss.user_id = #{userId}
+        </if>
+        <if test="studentId != null">
+            AND ss.student_id = #{studentId}
+        </if>
+        LIMIT 0,1
+    </select>
+
+    <select id="listAdminPage" resultType="com.egao.common.module.student.entity.vo.StudentSignAdminListVO">
+        SELECT
+        xlDict.label xl,
+        ss.id id,
+        ss.blank_id blankId,
+        s.id studentId,
+        s.user_id userId,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        s.directional_state,
+        s.termination termination,
+        c.code collegeCode,
+        c.name collegeName,
+        m.name majorName,
+        ss.deal_company_name dealCompanyName,
+        ss.sign_category signCategory,
+        signCategoryDict.label signCategoryLabel,
+        ss.sign_way signWay,
+        signWayDict.label signWayLabel,
+        ss.sign_state signState,
+        signStateDict.label signStateLabel,
+        ss.dispatch_state dispatchState,
+        dispatchStateDict.label dispatchStateLabel,
+        ss.create_time createTime,
+        ss.update_time updateTime,
+        ss.sign_time signTime,
+        ss.sign_invited_time signInvitedTime,
+        ss.sign_termination_time signTerminationTime,
+        ss.study_school_name studySchoolName,
+        ss.abroad_country abroadCountry,
+        ss.abroad_school abroadSchool,
+        ss.abroad_school_en abroadSchoolEn,
+        country.name abroadCountryOld,
+        school.name abroadSchoolOld,
+        ss.dispatch_company_name dispatchCompanyName,
+        ss.confirm_state,
+        ss.alter_state,
+        ss.alter_time,
+        ss.dispatch_archives_number,
+        ss.student_modify_lock studentModifyLock
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0'
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict signCategoryDict ON signCategoryDict.type = 'sign_category' AND signCategoryDict.value =
+        ss.sign_category
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict dispatchStateDict ON dispatchStateDict.type = 'sign_dispatch_state' AND
+        dispatchStateDict.value = ss.dispatch_state
+        LEFT JOIN sys_dict xlDict ON xlDict.type = 'xl' AND xlDict.value = s.xl
+        LEFT JOIN sys_qs_school country ON country.id = ss.abroad_country
+        LEFT JOIN sys_qs_school school ON school.id = ss.abroad_school
+        WHERE s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.confirmState != null">
+                AND ss.confirm_state = #{page.pageData.confirmState}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null or page.pageData.secCollegeCode != null">
+                AND (
+                <if test="page.pageData.collegeCode != null">
+                    s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCode != null and page.pageData.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="page.pageData.secCollegeCode != null">
+                    s.college_code = #{page.pageData.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND s.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xb != null">
+                AND s.xb = #{page.pageData.xb}
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.pyfs != null">
+                AND s.pyfs = #{page.pageData.pyfs}
+            </if>
+            <if test="page.pageData.signCategory != null">
+                AND ss.sign_category = #{page.pageData.signCategory}
+            </if>
+            <if test="page.pageData.signWay != null">
+                AND ss.sign_way = #{page.pageData.signWay}
+            </if>
+            <if test="page.pageData.signTimeStart !=null">
+                AND ss.sign_time &gt;= #{page.pageData.signTimeStart}
+            </if>
+            <if test="page.pageData.signTimeEnd !=null">
+                AND ss.sign_time &lt;= #{page.pageData.signTimeEnd}
+            </if>
+            <if test="page.pageData.alterState != null">
+                AND ss.alter_state = #{page.pageData.alterState}
+            </if>
+            <if test="page.pageData.alterTimeStart !=null">
+                AND ss.alter_time &gt;= #{page.pageData.alterTimeStart}
+            </if>
+            <if test="page.pageData.alterTimeEnd !=null">
+                AND ss.alter_time &lt;= #{page.pageData.alterTimeEnd}
+            </if>
+            <if test="page.pageData.dispatchArchivesNumber != null">
+                AND ss.dispatch_archives_number = #{page.pageData.dispatchArchivesNumber}
+            </if>
+            <if test="page.pageData.categoryCode != null">
+                ${page.pageData.categoryCode}
+            </if>
+        </if>
+    </select>
+
+    <select id="listAdminSignPage" resultType="com.egao.common.module.student.entity.vo.StudentSignAdminListVO">
+        SELECT
+        xlDict.label xl,
+        ss.id id,
+        ss.blank_id blankId,
+        s.id studentId,
+        s.user_id userId,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        s.directional_state,
+        s.termination termination,
+        c.code collegeCode,
+        c.name collegeName,
+        m.name majorName,
+        ss.deal_company_name dealCompanyName,
+        ss.sign_category signCategory,
+        signCategoryDict.label signCategoryLabel,
+        ss.sign_way signWay,
+        signWayDict.label signWayLabel,
+        ss.sign_state signState,
+        signStateDict.label signStateLabel,
+        ss.dispatch_state dispatchState,
+        dispatchStateDict.label dispatchStateLabel,
+        ss.create_time createTime,
+        ss.update_time updateTime,
+        ss.sign_time signTime,
+        ss.sign_invited_time signInvitedTime,
+        ss.sign_termination_time signTerminationTime,
+        ss.dispatch_company_name dispatchCompanyName,
+        ss.confirm_state,
+        ss.alter_state,
+        ss.alter_time,
+        ss.dispatch_archives_number
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict signCategoryDict ON signCategoryDict.type = 'sign_category' AND signCategoryDict.value =
+        ss.sign_category
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict dispatchStateDict ON dispatchStateDict.type = 'sign_dispatch_state' AND
+        dispatchStateDict.value = ss.dispatch_state
+        LEFT JOIN sys_dict xlDict ON xlDict.type = 'xl' AND xlDict.value = s.xl
+        WHERE ss.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.confirmState != null">
+                AND ss.confirm_state = #{page.pageData.confirmState}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null or page.pageData.secCollegeCode != null">
+                AND (
+                <if test="page.pageData.collegeCode != null">
+                    s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCode != null and page.pageData.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="page.pageData.secCollegeCode != null">
+                    s.college_code = #{page.pageData.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND s.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xb != null">
+                AND s.xb = #{page.pageData.xb}
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.pyfs != null">
+                AND s.pyfs = #{page.pageData.pyfs}
+            </if>
+            <if test="page.pageData.signCategory != null">
+                AND ss.sign_category = #{page.pageData.signCategory}
+            </if>
+            <if test="page.pageData.signWay != null">
+                AND ss.sign_way = #{page.pageData.signWay}
+            </if>
+            <if test="page.pageData.signTimeStart != null">
+                AND ss.sign_time &gt;= #{page.pageData.signTimeStart}
+            </if>
+            <if test="page.pageData.signTimeEnd != null">
+                AND ss.sign_time &lt;= #{page.pageData.signTimeEnd}
+            </if>
+            <if test="page.pageData.categoryCode != null">
+                ${page.pageData.categoryCode}
+            </if>
+            <if test="page.pageData.noSignCategory == 0">
+                AND s.sign_category IS NOT NULL
+            </if>
+            <if test="page.pageData.noSignCategory == 1">
+                AND (s.sign_category IS NULL OR s.sign_category = '')
+            </if>
+            <if test="page.pageData.invite == 0">
+                AND now() &lt; ss.sign_expired_time
+            </if>
+            <if test="page.pageData.alterState != null">
+                AND ss.alter_state = #{page.pageData.alterState}
+            </if>
+            <if test="page.pageData.alterTimeStart !=null">
+                AND ss.alter_time &gt;= #{page.pageData.alterTimeStart}
+            </if>
+            <if test="page.pageData.alterTimeEnd !=null">
+                AND ss.alter_time &lt;= #{page.pageData.alterTimeEnd}
+            </if>
+            <if test="page.pageData.dispatchArchivesNumber != null">
+                AND ss.dispatch_archives_number = #{page.pageData.dispatchArchivesNumber}
+            </if>
+        </if>
+    </select>
+
+    <!-- 分页查询学生列表（含邀约次数） -->
+    <select id="listWithInviteCount" resultType="com.egao.common.module.student.entity.vo.StudentSignAdminListVO">
+        SELECT
+--         ss.id id,
+--         ss.blank_id blankId,
+        xlDict.label xl,
+        s.id studentId,
+        s.user_id userId,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        c.code collegeCode,
+        c.name collegeName,
+        m.name majorName,
+        (SELECT COUNT(*) FROM student_sign ss
+        WHERE ss.student_id = s.id AND ss.deleted = 0) AS inviteCount
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict xlDict ON xlDict.type = 'xl' AND xlDict.value = s.xl
+        WHERE ss.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.confirmState != null">
+                AND ss.confirm_state = #{page.pageData.confirmState}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null or page.pageData.secCollegeCode != null">
+                AND (
+                <if test="page.pageData.collegeCode != null">
+                    s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCode != null and page.pageData.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="page.pageData.secCollegeCode != null">
+                    s.college_code = #{page.pageData.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.pyfs != null">
+                AND s.pyfs = #{page.pageData.pyfs}
+            </if>
+            <if test="page.pageData.categoryCode != null">
+                ${page.pageData.categoryCode}
+            </if>
+        </if>
+        GROUP BY
+        s.id, s.user_id, s.year_id, s.xh, s.xm, s.bjhm, s.pyfs,
+        c.code, c.name, m.name
+    </select>
+
+    <select id="listInviteRecords" resultType="com.egao.common.module.student.entity.vo.StudentSignAdminListVO">
+        SELECT
+        ss.id id,
+        ss.blank_id blankId,
+        s.id studentId,
+        s.user_id userId,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        s.directional_state,
+        s.termination termination,
+        c.code collegeCode,
+        c.name collegeName,
+        m.name majorName,
+        ss.deal_company_name dealCompanyName,
+        ss.sign_category signCategory,
+        signCategoryDict.label signCategoryLabel,
+        ss.sign_way signWay,
+        signWayDict.label signWayLabel,
+        ss.sign_state signState,
+        signStateDict.label signStateLabel,
+        ss.dispatch_state dispatchState,
+        dispatchStateDict.label dispatchStateLabel,
+        ss.create_time createTime,
+        ss.update_time updateTime,
+        ss.sign_time signTime,
+        ss.sign_invited_time signInvitedTime,
+        ss.sign_termination_time signTerminationTime,
+        ss.dispatch_company_name dispatchCompanyName,
+        ss.confirm_state,
+        ss.alter_state,
+        ss.alter_time,
+        ss.dispatch_archives_number
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict signCategoryDict ON signCategoryDict.type = 'sign_category' AND signCategoryDict.value =
+        ss.sign_category
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict dispatchStateDict ON dispatchStateDict.type = 'sign_dispatch_state' AND
+        dispatchStateDict.value = ss.dispatch_state
+        WHERE ss.deleted = 0
+        AND s.user_id = #{userId}
+    </select>
+
+    <select id="listAdminExcelList" resultType="com.egao.common.module.student.entity.vo.StudentSignExcelVO">
+        SELECT
+        ss.*,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.xl xl,
+        s.mobile mobile,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        c.name collegeName,
+        m.name majorName
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0'
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict signCategoryDict ON signCategoryDict.type = 'sign_category' AND signCategoryDict.value =
+        ss.sign_category
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict dispatchStateDict ON dispatchStateDict.type = 'sign_dispatch_state' AND
+        dispatchStateDict.value = ss.dispatch_state
+        WHERE s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.confirmState != null">
+                AND ss.confirm_state = #{page.pageData.confirmState}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null or page.pageData.secCollegeCode != null">
+                AND (
+                <if test="page.pageData.collegeCode != null">
+                    s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCode != null and page.pageData.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="page.pageData.secCollegeCode != null">
+                    s.college_code = #{page.pageData.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND s.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xb != null">
+                AND s.xb = #{page.pageData.xb}
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.pyfs != null">
+                AND s.pyfs = #{page.pageData.pyfs}
+            </if>
+            <if test="page.pageData.signCategory != null">
+                AND ss.sign_category = #{page.pageData.signCategory}
+            </if>
+            <if test="page.pageData.signWay != null">
+                AND ss.sign_way = #{page.pageData.signWay}
+            </if>
+            <if test="page.pageData.signTimeStart != null">
+                AND ss.sign_time &gt;= #{page.pageData.signTimeStart}
+            </if>
+            <if test="page.pageData.signTimeEnd != null">
+                AND ss.sign_time &lt;= #{page.pageData.signTimeEnd}
+            </if>
+            <if test="page.pageData.categoryCode != null">
+                ${page.pageData.categoryCode}
+            </if>
+        </if>
+    </select>
+
+    <select id="listAdminSignExcelList" resultType="com.egao.common.module.student.entity.vo.StudentSignExcelVO">
+        SELECT
+        ss.*,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.xl xl,
+        s.mobile mobile,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        c.name collegeName,
+        m.name majorName
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict signCategoryDict ON signCategoryDict.type = 'sign_category' AND signCategoryDict.value =
+        ss.sign_category
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict dispatchStateDict ON dispatchStateDict.type = 'sign_dispatch_state' AND
+        dispatchStateDict.value = ss.dispatch_state
+        WHERE ss.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.confirmState != null">
+                AND ss.confirm_state = #{page.pageData.confirmState}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null or page.pageData.secCollegeCode != null">
+                AND (
+                <if test="page.pageData.collegeCode != null">
+                    s.college_code = #{page.pageData.collegeCode}
+                </if>
+                <if test="page.pageData.collegeCode != null and page.pageData.secCollegeCode != null">
+                    OR
+                </if>
+                <if test="page.pageData.secCollegeCode != null">
+                    s.college_code = #{page.pageData.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND s.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xb != null">
+                AND s.xb = #{page.pageData.xb}
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.pyfs != null">
+                AND s.pyfs = #{page.pageData.pyfs}
+            </if>
+            <if test="page.pageData.signCategory != null">
+                AND ss.sign_category = #{page.pageData.signCategory}
+            </if>
+            <if test="page.pageData.signWay != null">
+                AND ss.sign_way = #{page.pageData.signWay}
+            </if>
+            <if test="page.pageData.signTimeStart != null">
+                AND ss.sign_time &gt;= #{page.pageData.signTimeStart}
+            </if>
+            <if test="page.pageData.signTimeEnd != null">
+                AND ss.sign_time &lt;= #{page.pageData.signTimeEnd}
+            </if>
+            <if test="page.pageData.categoryCode != null">
+                ${page.pageData.categoryCode}
+            </if>
+        </if>
+    </select>
+
+    <select id="countAdmin" resultType="java.lang.Integer">
+        SELECT
+        COUNT(1)
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.state = '0' AND ss.deleted = 0
+        WHERE s.deleted = 0
+        <if test="map != null">
+            <if test="map.yearId != null">
+                AND s.year_id = #{map.yearId}
+            </if>
+            <if test="map.collegeCode != null">
+                AND s.college_code = #{map.collegeCode}
+            </if>
+            <if test="map.majorCode != null">
+                AND s.major_code = #{map.majorCode}
+            </if>
+            <if test="map.collegeUserId != null">
+                AND s.college_user_id = #{map.collegeUserId}
+            </if>
+            <if test="map.categoryCode != null">
+                ${map.categoryCode}
+            </if>
+        </if>
+    </select>
+
+    <select id="listCompanyPage" resultType="com.egao.common.module.student.entity.vo.StudentSignCompanyListVO">
+        SELECT
+        ss.id id,
+        s.xh xh,
+        s.xm xm,
+        c.name collegeName,
+        ss.sign_state signState,
+        signStateDict.label signStateLabel,
+        ss.sign_invited_time signInvitedTime
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        WHERE ss.deleted = 0
+        AND ss.company_id = #{page.pageData.companyId}
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.signState != null">
+                AND ss.sign_state = #{page.pageData.signState}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+        </if>
+        ORDER BY ss.sign_invited_time DESC
+    </select>
+
+    <select id="dealPrint" resultType="com.egao.common.module.student.entity.print.DealPrintVO">
+        SELECT
+        ss.id,
+        ss.user_id,
+        ss.sign_way,
+        ss.state,
+        ss.sign_category,
+        ss.sign_state,
+        ss.dispatch_state,
+        ss.serial_number,
+        ss.deal_sign_company_name,
+        ss.deal_company_superior_department,
+        ss.deal_company_organization_code,
+        ss.deal_company_contact_name,
+        ss.deal_company_contact_mobile,
+        ss.deal_company_contact_email,
+        ss.deal_company_contact_address,
+        ss.deal_company_contact_zip,
+        s.year_id,
+        s.xm,
+        s.xb,
+        s.zzmm,
+        c.name collegeName,
+        m.name majorName,
+        s.xh,
+        s.xl,
+        s.csrq,
+        s.email,
+        s.syszd,
+        s.mobile,
+        si.jtdz,
+        si.jtyzbm,
+        ss.deal_expire_time,
+        ss.deal_work_address,
+        ss.deal_work_position,
+        ss.deal_report_time,
+        ss.deal_report_address,
+        ss.deal_tryout_time,
+        ss.deal_penalty,
+        ss.deal_tryout_salary,
+        ss.deal_formal_salary,
+        ss.dispatch_archives_company,
+        ss.dispatch_archives_address,
+        ss.dispatch_hk_address,
+        ss.hkqzdz
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN student_info si ON si.student_id = s.id
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        WHERE ss.deleted = #{deleted}
+        AND ss.sign_category = #{signCategory}
+        <if test="id != null">
+            AND ss.id = #{id}
+        </if>
+        <if test="userId != null">
+            AND ss.user_id = #{userId}
+        </if>
+        <if test="state != null and state != ''">
+            AND ss.state = #{state}
+        </if>
+        ORDER BY ss.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="agilePrint" resultType="com.egao.common.module.student.entity.print.AgilePrintVO">
+        SELECT
+        ss.id,
+        ss.user_id,
+        ss.sign_way,
+        ss.state,
+        ss.sign_category,
+        ss.sign_state,
+        ss.dispatch_state,
+        ss.serial_number,
+        ss.deal_company_name,
+        ss.agile_address,
+        ss.deal_company_contact_mobile,
+        ss.deal_company_contact_name,
+        ss.deal_company_organization_code,
+        ss.deal_company_contact_zip,
+        ss.deal_company_nature,
+        ss.deal_company_industry,
+        ss.deal_work_job_category,
+        ss.agile_position_time,
+        ss.agile_term_time,
+        s.year_id,
+        s.xm,
+        s.xb,
+        m.name majorName,
+        s.xl,
+        s.email,
+        s.mobile,
+        si.jtdz,
+        si.jtyzbm
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN student_info si ON si.student_id = s.id
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        WHERE ss.deleted = #{deleted}
+        AND ss.sign_category = #{signCategory}
+        <if test="id != null">
+            AND ss.id = #{id}
+        </if>
+        <if test="userId != null">
+            AND ss.user_id = #{userId}
+        </if>
+        <if test="state != null and state != ''">
+            AND ss.state = #{state}
+        </if>
+        ORDER BY ss.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="freePrint" resultType="com.egao.common.module.student.entity.print.FreePrintVO">
+        SELECT
+        ss.id,
+        ss.user_id,
+        ss.sign_way,
+        ss.state,
+        ss.sign_category,
+        ss.sign_state,
+        ss.dispatch_state,
+        ss.serial_number,
+        ss.free_work_content,
+        ss.free_work_address,
+        s.year_id,
+        s.xm,
+        s.xh,
+        s.xb,
+        m.name majorName,
+        s.xl,
+        s.mobile,
+        s.syszd
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        WHERE ss.deleted = #{deleted}
+        AND ss.sign_category = #{signCategory}
+        <if test="id != null">
+            AND ss.id = #{id}
+        </if>
+        <if test="userId != null">
+            AND ss.user_id = #{userId}
+        </if>
+        <if test="state != null and state != ''">
+            AND ss.state = #{state}
+        </if>
+        ORDER BY ss.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="venturePrint" resultType="com.egao.common.module.student.entity.print.VenturePrintVO">
+        SELECT
+        ss.id,
+        ss.user_id,
+        ss.sign_way,
+        ss.state,
+        ss.sign_category,
+        ss.sign_state,
+        ss.dispatch_state,
+        ss.serial_number,
+        ss.venture_explain,
+        ss.venture_company_name,
+        ss.venture_comapny_scope,
+        ss.venture_comapny_place,
+        ss.venture_business_registered,
+        ss.deal_company_organization_code,
+        ss.venture_registered_time,
+        ss.venture_website,
+        s.year_id,
+        s.xm,
+        s.sfzhm,
+        s.xb,
+        m.name majorName,
+        s.xl,
+        s.mobile
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id AND s.deleted = 0
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        WHERE ss.deleted = #{deleted}
+        AND ss.sign_category = #{signCategory}
+        <if test="id != null">
+            AND ss.id = #{id}
+        </if>
+        <if test="userId != null">
+            AND ss.user_id = #{userId}
+        </if>
+        <if test="state != null and state != ''">
+            AND ss.state = #{state}
+        </if>
+        ORDER BY ss.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="listStatistics" resultType="com.egao.common.module.student.entity.StudentSign"
+            parameterType="com.egao.common.module.student.entity.vo.StudentSignStatistics">
+        SELECT
+        s.xh,
+        ss.id id,
+        ss.sign_category signCategory,
+        ss.sign_state signState,
+        ss.dispatch_state dispatchState
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0'
+        WHERE s.deleted = 0
+        <if test="studentSignStatistics != null">
+            <if test="studentSignStatistics.yearId != null">
+                AND s.year_id = #{studentSignStatistics.yearId}
+            </if>
+            <if test="studentSignStatistics.collegeCode != null">
+                AND s.college_code = #{studentSignStatistics.collegeCode}
+            </if>
+            <if test="studentSignStatistics.degree != null">
+                AND s.degree = #{studentSignStatistics.degree}
+            </if>
+            <if test="studentSignStatistics.signCategory != null">
+                AND ss.sign_category = #{studentSignStatistics.signCategory}
+            </if>
+            <if test="studentSignStatistics.signTimeStart!=null">
+                AND ss.sign_time &gt;= #{studentSignStatistics.signTimeStart}
+            </if>
+            <if test="studentSignStatistics.signTimeEnd!=null">
+                AND ss.sign_time &lt;= #{studentSignStatistics.signTimeEnd}
+            </if>
+        </if>
+    </select>
+
+    <select id="listHome" resultType="com.egao.common.module.student.entity.vo.StudentSignHomeVO">
+        SELECT
+        ss.id,
+        ss.state,
+        s.year_id,
+        s.degree
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        WHERE ss.deleted = 0
+        AND ss.state = '0'
+        <if test="studentSignHomeVO.yearId != null">
+            AND s.year_id = #{studentSignHomeVO.yearId}
+        </if>
+        <if test="studentSignHomeVO.degree != null">
+            AND s.degree = #{studentSignHomeVO.degree}
+        </if>
+        <if test="studentSignHomeVO.signInvitedTimeStart != null">
+            AND ss.sign_invited_time &gt;= #{studentSignHomeVO.signInvitedTimeStart}
+        </if>
+        <if test="studentSignHomeVO.signInvitedTimeEnd != null">
+            AND ss.sign_invited_time &lt;= #{studentSignHomeVO.signInvitedTimeEnd}
+        </if>
+        <if test="studentSignHomeVO.signTimeStart != null">
+            AND ss.sign_time &gt;= #{studentSignHomeVO.signTimeStart}
+        </if>
+        <if test="studentSignHomeVO.signTimeEnd != null">
+            AND ss.sign_time &lt;= #{studentSignHomeVO.signTimeEnd}
+        </if>
+        <if test="studentSignHomeVO.category == '1'.toString()">
+            AND ((ss.sign_state = '2' OR ss.sign_state = '5' OR ss.sign_state = '10') OR ss.dispatch_state = '7')
+        </if>
+    </select>
+
+    <select id="listAll" resultType="com.egao.common.module.student.entity.StudentSign">
+        SELECT ss.*
+        FROM student_sign ss
+                 LEFT JOIN student s ON s.id = ss.student_id
+        WHERE ss.deleted = 0
+          AND ss.state = '0'
+          AND ss.sign_state = '8'
+          AND ss.dispatch_state = '4'
+          AND s.deleted = 0
+          AND s.year_id = 2022
+    </select>
+
+    <select id="listSignRecord" resultType="com.egao.common.module.student.entity.vo.StudentSignRecordVO">
+        SELECT
+        ss.id,
+        ss.state,
+        ss.sign_state,
+        ss.sign_invited_time,
+        ss.sign_expired_time,
+        ss.sign_agreed_time,
+        ss.sign_time,
+        ss.sign_termination_time,
+        s.xm,
+        s.xh,
+        sc.name collegeName,
+        sm.name majorName,
+        c.name companyName,
+        signStateDict.label signStateLabel
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        LEFT JOIN sys_college sc ON sc.code = s.college_code
+        LEFT JOIN sys_major sm ON sm.code = s.major_code
+        LEFT JOIN company c ON c.id = ss.company_id
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        WHERE ss.deleted = 0
+        AND s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.studentId != null">
+                AND ss.student_id = #{page.pageData.studentId}
+            </if>
+            <if test="page.pageData.companyId != null">
+                AND ss.company_id = #{page.pageData.companyId}
+            </if>
+        </if>
+        ORDER BY ss.create_time DESC
+    </select>
+
+    <select id="listAlumniPage" resultType="com.egao.common.module.student.entity.vo.StudentSignAlumniVO">
+        SELECT
+        category.label                  signCategoryName,
+        c.name                          collegeName,
+        m.`name`                        majorName,
+        xl.label                        xl,
+        s.xm                            xm,
+        xb.label                        xb,
+        s.bjhm                          className,
+        s.xh                          xh,
+        province.label                     province,
+        syszd.label                     syszd,
+        ss.deal_company_name            companyName,
+        ss.deal_company_contact_mobile  companyMobile,
+        ss.deal_company_contact_address companyAddress,
+        dq.label                        companyArea,
+        studySchool.label               studySchoolName,
+        study.label                     studySchoolAddress,
+        s.mobile                        mobile,
+        s.email                         email,
+        si.qq                           qq
+        FROM student_sign ss
+        INNER JOIN student s ON s.id = ss.student_id
+        LEFT JOIN student_info si ON si.student_id = s.id
+        LEFT JOIN sys_college c ON c.`code` = s.college_code
+        LEFT JOIN sys_major m ON m.`code` = s.major_code
+        LEFT JOIN sys_dict xl ON xl.type = 'xl' AND xl.`value` = s.xl
+        LEFT JOIN sys_dict xb ON xb.type = 'xb' AND xb.`value` = s.xb
+        LEFT JOIN sys_dict category ON category.type = 'sign_category' AND category.`value` = ss.sign_category
+        LEFT JOIN sys_dict province ON province.type = 'syszd' AND province.`value` = concat(substring(s.syszd, 1, 2), '0000')
+        LEFT JOIN sys_dict syszd ON syszd.type = 'syszd' AND syszd.`value` = s.syszd
+        LEFT JOIN sys_dict dq ON dq.type = 'syszd' AND dq.`value` = concat(substring(ss.deal_company_address, 1, 4),'00')
+        LEFT JOIN sys_dict studySchool ON studySchool.type = 'dc_lqyxdm' AND studySchool.`value` = ss.study_school_name
+        LEFT JOIN sys_dict study ON study.type = 'syszd' AND study.`value` = ss.study_school_address
+        WHERE ss.deleted = 0
+        AND ss.state = '0'
+        AND ss.sign_state = '8'
+        AND s.deleted = 0
+        AND ss.sign_category not in ('70')
+        AND s.year_id = #{page.pageData.yearId}
+        GROUP BY ss.id
+        union
+        select '定向' as signCategoryName,
+        c.name                          collegeName,
+        m.`name`                        majorName,
+        xl.label                        xl,
+        s.xm                            xm,
+        xb.label                        xb,
+        s.bjhm                          className,
+        s.xh                          xh,
+        province.label                     province,
+        syszd.label                     syszd,
+        si.dxhwpdw                    companyName,
+        si.dx_dwlxdh  companyMobile,
+        address.label companyAddress,
+        dq.label                        companyArea,
+        null               studySchoolName,
+        null                     studySchoolAddress,
+        s.mobile                        mobile,
+        s.email                         email,
+        si.qq                           qq
+        from student s
+        left join student_info si
+        on s.id = si.student_id and si.deleted = 0
+        LEFT JOIN sys_college c ON c.`code` = s.college_code
+        LEFT JOIN sys_major m ON m.`code` = s.major_code
+        LEFT JOIN sys_dict xl ON xl.type = 'xl' AND xl.`value` = s.xl
+        LEFT JOIN sys_dict xb ON xb.type = 'xb' AND xb.`value` = s.xb
+        LEFT JOIN sys_dict province ON province.type = 'syszd' AND province.`value` = concat(substring(s.syszd, 1, 2), '0000')
+        LEFT JOIN sys_dict syszd ON syszd.type = 'syszd' AND syszd.`value` = s.syszd
+        LEFT JOIN sys_dict address ON address.type = 'syszd' AND address.`value` = si.dx_dwszd
+        LEFT JOIN sys_dict dq ON dq.type = 'syszd' AND dq.`value` = concat(substring(si.dx_dwszd, 1, 4),'00')
+        where s.deleted = 0
+        and s.pyfs = '20'
+        and s.year_id = #{page.pageData.yearId}
+        ORDER BY collegeName, xl, majorName, signCategoryName ASC
+    </select>
+
+    <select id="collegeStudentSignCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        s.college_code 'collegeCode',
+        c.xl 'collegeXl',
+        COUNT(1) 'studentSignCount',
+        COUNT(IF(ss.sign_category = '10', true, NULL)) 'xyjyCount',
+        COUNT(IF(ss.sign_category = '12', true, NULL)) 'lhjyCount',
+        COUNT(IF(ss.sign_category = '75', true, NULL)) 'zzcyCount',
+        COUNT(IF(ss.sign_category = '76', true, NULL)) 'zyzyCount',
+        COUNT(IF(ss.sign_category = '80', true, NULL)) 'sxCount',
+        COUNT(IF(ss.sign_category = '85', true, NULL)) 'cgcjCount'
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE ss.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND s.college_code is not null
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.sign_state = '8'
+        AND ss.dispatch_state = '4'
+        AND s.pyfs != '20'
+        AND s.deleted = 0
+        AND s.year_id = #{yearId}
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        <if test="tks != null">
+            AND s.tks = #{tks}
+        </if>
+        <if test="date1 != null">
+            AND ss.create_time <![CDATA[ >= ]]> #{date1}
+        </if>
+        <if test="date2 != null">
+            AND ss.create_time <![CDATA[ <= ]]> #{date2}
+        </if>
+        GROUP BY s.college_code
+        ORDER BY c.sort ASC
+    </select>
+
+    <select id="majorStudentSignCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        s.college_code 'collegeCode',
+        c.sort 'collegeSort',
+        s.major_code 'majorCode',
+        COUNT(1) 'studentSignCount',
+        COUNT(IF(ss.sign_category = '10', true, NULL)) 'xyjyCount',
+        COUNT(IF(ss.sign_category = '12', true, NULL)) 'lhjyCount',
+        COUNT(IF(ss.sign_category = '75', true, NULL)) 'zzcyCount',
+        COUNT(IF(ss.sign_category = '76', true, NULL)) 'zyzyCount',
+        COUNT(IF(ss.sign_category = '80', true, NULL)) 'sxCount',
+        COUNT(IF(ss.sign_category = '85', true, NULL)) 'cgcjCount'
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE ss.deleted = 0
+        AND s.college_code is not null
+        AND s.major_code is not null
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.sign_state = '8'
+        AND ss.dispatch_state = '4'
+        AND s.pyfs != '20'
+        AND s.deleted = 0
+        AND s.year_id = #{yearId}
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        <if test="xl == '5'.toString()">
+            AND s.xl = '31'
+        </if>
+        <if test="xl == '6'.toString()">
+            AND s.xl = '25'
+        </if>
+        GROUP BY s.college_code, s.major_code
+        ORDER BY c.sort ASC, s.major_code ASC
+    </select>
+
+    <select id="mzStudentSignCount"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT
+        s.mz 'mz',
+        COUNT(1) 'studentSignCount',
+        COUNT(IF(ss.sign_category = '10', true, NULL)) 'xyjyCount',
+        COUNT(IF(ss.sign_category = '12', true, NULL)) 'lhjyCount',
+        COUNT(IF(ss.sign_category = '75', true, NULL)) 'zzcyCount',
+        COUNT(IF(ss.sign_category = '76', true, NULL)) 'zyzyCount',
+        COUNT(IF(ss.sign_category = '80', true, NULL)) 'sxCount',
+        COUNT(IF(ss.sign_category = '85', true, NULL)) 'cgcjCount'
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        WHERE ss.deleted = 0
+        AND ss.state = '0'
+        AND ss.sign_category != '70'
+        AND ss.sign_state = '8'
+        AND ss.dispatch_state = '4'
+        AND s.pyfs != '20'
+        AND s.mz != '01'
+        AND s.deleted = 0
+        AND s.year_id = #{yearId}
+        <if test="xl == '1'.toString()">
+            AND (s.xl = '31' OR s.xl = '25')
+        </if>
+        <if test="xl == '2'.toString()">
+            AND s.xl = '11'
+        </if>
+        <if test="xl == '3'.toString()">
+            AND s.xl = '01'
+        </if>
+        <if test="xl == '4'.toString()">
+            AND (s.xl = '11' OR s.xl = '01')
+        </if>
+        <if test="tks != null">
+            AND s.tks = #{tks}
+        </if>
+        GROUP BY s.mz
+        ORDER BY s.mz ASC
+    </select>
+
+    <select id="signCount" resultType="com.egao.common.module.student.entity.vo.StudentSignStatisticsCollegeVO">
+        SELECT COUNT(1) 'studentSignCount', COUNT(IF(ss.sign_category = '10', true, NULL)) 'xyjyCount', COUNT(IF(ss.sign_category = '12', true, NULL)) 'lhjyCount', COUNT(IF(ss.sign_category = '70', true, NULL)) 'djyCount', COUNT(IF(ss.sign_category = '75', true, NULL)) 'zzcyCount', COUNT(IF(ss.sign_category = '76', true, NULL)) 'zyzyCount', COUNT(IF(ss.sign_category = '80', true, NULL)) 'sxCount', COUNT(IF(ss.sign_category = '85', true, NULL)) 'cgcjCount'
+        FROM student_sign ss
+                 LEFT JOIN student s ON s.id = ss.student_id
+        WHERE ss.deleted = 0
+          AND ss.state = '0'
+          AND ss.sign_state = '8'
+          AND ss.dispatch_state = '4'
+          AND s.deleted = 0
+          AND s.year_id = #{yearId}
+    </select>
+
+    <select id="studentSignConfirmList" resultType="com.egao.common.module.student.entity.vo.StudentSignConfirmVO">
+        SELECT c.code                                        collegeCode,
+               c.name                                        collegeName,
+               COUNT(IF(ss.confirm_state = '0', true, NULL)) confirmCount
+        FROM student_sign ss
+                 LEFT JOIN student s ON s.id = ss.student_id
+                 LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE ss.deleted = 0
+          AND s.deleted = 0
+          AND s.year_id = #{yearId}
+        GROUP BY s.college_code
+        ORDER BY c.sort ASC
+    </select>
+
+    <select id="tempList" resultType="com.egao.common.module.student.entity.StudentSign">
+        SELECT ss.*,
+               s.syszd syszd
+        FROM student_sign ss
+        LEFT JOIN student s ON s.id = ss.student_id
+        WHERE ss.deleted = 0
+          AND ss.state = '0'
+          AND (ss.dispatch_hired_way = '23'
+              OR ss.dispatch_hired_way = '21'
+            OR ss.dispatch_hired_way = '18'
+            OR ss.dispatch_hired_way = '16'
+            OR ss.dispatch_hired_way = '11'
+            OR ss.dispatch_hired_way = '07'
+            OR ss.dispatch_hired_way = '01'
+              )
+          AND s.year_id = 2024
+    </select>
+
+    <select id="listBigData" resultType="com.egao.common.module.student.entity.StudentSign">
+        SELECT
+            ss.id,
+            ss.student_id,
+            ss.sign_category
+        FROM student_sign ss
+                 LEFT JOIN student s ON s.id = ss.student_id
+        WHERE ss.deleted = 0
+          AND ss.state = '0'
+          AND ss.sign_state = '8'
+          AND ss.dispatch_state = '4'
+          AND s.year_id = #{year}
+    </select>
+
+    <select id="countSign" resultType="com.egao.common.module.student.entity.vo.StudentSignCountStatistics">
+        SELECT
+        c.code AS collegeCode,
+        c.name AS collegeName,
+        COUNT(DISTINCT s.id) AS studentCount
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0'
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE s.deleted = 0
+        <if test="params != null">
+            <if test="params.yearId != null">
+                AND s.year_id = #{params.yearId}
+            </if>
+            <if test="params.degree != null">
+                AND s.degree = #{params.degree}
+            </if>
+            <if test="params.confirmState != null">
+                AND ss.confirm_state = #{params.confirmState}
+            </if>
+            <if test="params.signCategory != null">
+                AND ss.sign_category = #{params.signCategory}
+            </if>
+            <if test="params.collegeCode != null or params.secCollegeCode != null">
+                AND c.code IN (
+                <if test="params.collegeCode != null">
+                    #{params.collegeCode}
+                </if>
+                <if test="params.collegeCode != null and params.secCollegeCode != null">
+                    ,
+                </if>
+                <if test="params.secCollegeCode != null">
+                    #{params.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="params.categoryCode != null">
+                ${params.categoryCode}
+            </if>
+        </if>
+        GROUP BY c.code
+        ORDER BY c.name
+    </select>
+
+    <select id="countNot" resultType="com.egao.common.module.student.entity.vo.StudentSignCountStatistics">
+        SELECT
+        c.code AS collegeCode,
+        c.name AS collegeName,
+        SUM(CASE WHEN ss.id IS NULL THEN 1 ELSE 0 END) AS studentCount
+        FROM student s
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0'
+        WHERE s.deleted = 0
+        <if test="params != null">
+            <if test="params.yearId != null">
+                AND s.year_id = #{params.yearId}
+            </if>
+            <if test="params.degree != null">
+                AND s.degree = #{params.degree}
+            </if>
+            <if test="params.collegeCode != null or params.secCollegeCode != null">
+                AND c.code IN (
+                <if test="params.collegeCode != null">
+                    #{params.collegeCode}
+                </if>
+                <if test="params.collegeCode != null and params.secCollegeCode != null">
+                    ,
+                </if>
+                <if test="params.secCollegeCode != null">
+                    #{params.secCollegeCode}
+                </if>
+                )
+            </if>
+            <if test="params.confirmState != null">
+                AND ss.confirm_state = #{params.confirmState}
+            </if>
+        </if>
+        GROUP BY s.college_code
+    </select>
+
+    <select id="countInvitation"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignCountStatistics">
+        SELECT
+        c.name AS collegeName,
+        c.code AS collegeCode,
+        COUNT(DISTINCT CASE WHEN ss.deleted = 0 THEN s.id
+            ELSE null END) AS studentCount
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE s.deleted = 0
+        <if test="params != null">
+            <if test="params.yearId != null">
+                AND s.year_id = #{params.yearId}
+            </if>
+            <if test="params.degree != null">
+                AND s.degree = #{params.degree}
+            </if>
+
+            <if test="params.confirmState != null">
+                AND ss.confirm_state = #{params.confirmState}
+            </if>
+            <if test="params.collegeCode != null or params.secCollegeCode != null">
+                AND c.code IN (
+                <if test="params.collegeCode != null">
+                    #{params.collegeCode}
+                </if>
+                <if test="params.collegeCode != null and params.secCollegeCode != null">
+                    ,
+                </if>
+                <if test="params.secCollegeCode != null">
+                    #{params.secCollegeCode}
+                </if>
+                )
+            </if>
+        </if>
+        GROUP BY c.code
+    </select>
+
+
+    <select id="countTermination"
+            resultType="com.egao.common.module.student.entity.vo.StudentSignCountStatistics">
+        SELECT
+        c.name AS collegeName,
+        c.code AS collegeCode,
+        COUNT(ss.id) AS studentCount
+        FROM sys_college c
+        LEFT JOIN student s
+        ON s.college_code = c.code
+        AND s.deleted = 0
+        <if test="params != null">
+            <if test="params.yearId != null">
+                AND s.year_id = #{params.yearId}
+            </if>
+            <if test="params.degree != null">
+                AND s.degree = #{params.degree}
+            </if>
+        </if>
+        LEFT JOIN student_sign ss
+        ON ss.student_id = s.id
+        AND ss.deleted = 0
+        <if test="params != null">
+            <if test="params.confirmState != null">
+                AND ss.confirm_state = #{params.confirmState}
+            </if>
+            <if test="params.signCategory != null">
+                AND ss.sign_category = #{params.signCategory}
+            </if>
+            <if test="params.categoryCode != null">
+                ${params.categoryCode}
+            </if>
+        </if>
+        <where>
+        <if test="params != null and (params.collegeCode != null or params.secCollegeCode != null)">
+            AND c.code IN (
+            <if test="params.collegeCode != null">
+                #{params.collegeCode}
+            </if>
+            <if test="params.collegeCode != null and params.secCollegeCode != null">
+                ,
+            </if>
+            <if test="params.secCollegeCode != null">
+                #{params.secCollegeCode}
+            </if>
+            )
+        </if>
+        </where>
+        GROUP BY c.code, c.name
+        ORDER BY c.name
+    </select>
+
+    <select id="countAll" resultType="com.egao.common.module.student.entity.vo.StudentSignCountStatistics">
+        SELECT
+        c.code AS collegeCode,
+        c.name AS collegeName,
+        COUNT(DISTINCT s.id) AS studentCount
+        FROM student s
+        LEFT JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0'
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        WHERE s.deleted = 0
+        <if test="params != null">
+            <if test="params.yearId != null">
+                AND s.year_id = #{params.yearId}
+            </if>
+            <if test="params.degree != null">
+                AND s.degree = #{params.degree}
+            </if>
+            <if test="params.confirmState != null">
+                AND ss.confirm_state = #{params.confirmState}
+            </if>
+            <if test="params.signCategory != null">
+                AND ss.sign_category = #{params.signCategory}
+            </if>
+            <if test="params.collegeCode != null or params.secCollegeCode != null">
+                AND c.code IN (
+                <if test="params.collegeCode != null">
+                    #{params.collegeCode}
+                </if>
+                <if test="params.collegeCode != null and params.secCollegeCode != null">
+                    ,
+                </if>
+                <if test="params.secCollegeCode != null">
+                    #{params.secCollegeCode}
+                </if>
+                )
+            </if>
+        </if>
+        GROUP BY c.code
+        ORDER BY c.name
+    </select>
+
+</mapper>

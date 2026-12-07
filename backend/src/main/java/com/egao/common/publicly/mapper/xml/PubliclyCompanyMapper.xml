@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.egao.common.publicly.mapper.PubliclyCompanyMapper">
+
+    <select id="getId" resultType="com.egao.common.module.company.entity.Company">
+        SELECT
+        c.id,
+        c.name,
+        c.organization_code,
+        c.business_url,
+        c.legal_persons,
+        sd2.label nature,
+        sd1.label industry,
+        sd3.label scale,
+        sd5.label syszd,
+        sd4.label companyLevel,
+        c.province,
+        c.city,
+        c.contact_name,
+        c.contact_mobile,
+        c.zip_code,
+        c.website,
+        c.content,
+        c.address,
+        su.username contactEmail
+        FROM
+        company c
+        LEFT JOIN sys_user su ON su.user_id = c.user_id
+        LEFT JOIN sys_dict sd1 ON sd1.type = "company_industry" AND sd1.value = c.industry
+        LEFT JOIN sys_dict sd2 ON sd2.type = "company_nature" AND sd2.value = c.nature
+        LEFT JOIN sys_dict sd3 ON sd3.type = "company_scale" AND sd3.value = c.scale
+        LEFT JOIN sys_dict sd4 ON sd4.type = "company_level" AND sd4.value = c.company_level
+        LEFT JOIN sys_dict sd5 ON sd5.type = "syszd" AND sd5.value = c.syszd
+        <where>
+        c.state = '1' AND c.deleted = 0
+            <if test="id != null">
+                AND c.id = #{id}
+            </if>
+        </where>
+    </select>
+
+    <select id="listPage" resultType="com.egao.common.module.student.entity.vo.StudentSignAdminListVO">
+        SELECT
+        ss.id id,
+        ss.blank_id blankId,
+        s.id studentId,
+        s.user_id userId,
+        s.year_id yearId,
+        s.xh xh,
+        s.xm xm,
+        s.bjhm bjhm,
+        s.pyfs pyfs,
+        s.directional_state,
+        s.termination termination,
+        c.code collegeCode,
+        c.name collegeName,
+        m.name majorName,
+        ss.deal_company_name dealCompanyName,
+        ss.sign_category signCategory,
+        signCategoryDict.label signCategoryLabel,
+        ss.sign_way signWay,
+        signWayDict.label signWayLabel,
+        ss.sign_state signState,
+        signStateDict.label signStateLabel,
+        ss.dispatch_state dispatchState,
+        dispatchStateDict.label dispatchStateLabel,
+        ss.create_time createTime,
+        ss.update_time updateTime,
+        ss.sign_time signTime,
+        ss.sign_invited_time signInvitedTime,
+        ss.sign_termination_time signTerminationTime,
+        ss.study_school_name studySchoolName,
+        ss.abroad_country abroadCountry,
+        ss.abroad_school abroadSchool,
+        ss.abroad_school_en abroadSchoolEn,
+        country.name abroadCountryOld,
+        school.name abroadSchoolOld,
+        ss.dispatch_company_name dispatchCompanyName,
+        ss.confirm_state,
+        ss.alter_state,
+        ss.alter_time,
+        ss.dispatch_archives_number
+        FROM student s
+        INNER JOIN student_sign ss ON ss.student_id = s.id AND ss.deleted = 0 AND ss.state = '0' AND ss.company_id = #{companyId} AND ss.sign_state = '8'
+        LEFT JOIN sys_college c ON c.code = s.college_code
+        LEFT JOIN sys_major m ON m.code = s.major_code AND m.college_code = s.college_code
+        LEFT JOIN sys_dict signCategoryDict ON signCategoryDict.type = 'sign_category' AND signCategoryDict.value =
+        ss.sign_category
+        LEFT JOIN sys_dict signWayDict ON signWayDict.type = 'sign_way' AND signWayDict.value = ss.sign_way
+        LEFT JOIN sys_dict signStateDict ON signStateDict.type = 'sign_state' AND signStateDict.value = ss.sign_state
+        LEFT JOIN sys_dict dispatchStateDict ON dispatchStateDict.type = 'sign_dispatch_state' AND
+        dispatchStateDict.value = ss.dispatch_state
+        LEFT JOIN sys_qs_school country ON country.id = ss.abroad_country
+        LEFT JOIN sys_qs_school school ON school.id = ss.abroad_school
+        WHERE s.deleted = 0
+        <if test="page != null and page.pageData != null">
+            <if test="page.pageData.confirmState != null">
+                AND ss.confirm_state = #{page.pageData.confirmState}
+            </if>
+            <if test="page.pageData.yearId != null">
+                AND s.year_id = #{page.pageData.yearId}
+            </if>
+            <if test="page.pageData.collegeCode != null">
+                AND s.college_code = #{page.pageData.collegeCode}
+            </if>
+            <if test="page.pageData.majorCode != null">
+                AND s.major_code = #{page.pageData.majorCode}
+            </if>
+            <if test="page.pageData.collegeUserId != null">
+                AND s.college_user_id = #{page.pageData.collegeUserId}
+            </if>
+            <if test="page.pageData.xh != null">
+                AND (s.xh LIKE CONCAT('%', #{page.pageData.xh} ,'%') OR
+                s.xm LIKE CONCAT('%', #{page.pageData.xh} ,'%')
+                )
+            </if>
+            <if test="page.pageData.bjhm != null">
+                AND s.bjhm LIKE CONCAT('%', #{page.pageData.bjhm} ,'%')
+            </if>
+            <if test="page.pageData.xb != null">
+                AND s.xb = #{page.pageData.xb}
+            </if>
+            <if test="page.pageData.xl != null">
+                AND s.xl = #{page.pageData.xl}
+            </if>
+            <if test="page.pageData.degree != null">
+                AND s.degree = #{page.pageData.degree}
+            </if>
+            <if test="page.pageData.pyfs != null">
+                AND s.pyfs = #{page.pageData.pyfs}
+            </if>
+            <if test="page.pageData.signCategory != null">
+                AND ss.sign_category = #{page.pageData.signCategory}
+            </if>
+            <if test="page.pageData.signWay != null">
+                AND ss.sign_way = #{page.pageData.signWay}
+            </if>
+            <if test="page.pageData.signTimeStart !=null">
+                AND ss.sign_time &gt;= #{page.pageData.signTimeStart}
+            </if>
+            <if test="page.pageData.signTimeEnd !=null">
+                AND ss.sign_time &lt;= #{page.pageData.signTimeEnd}
+            </if>
+            <if test="page.pageData.alterState != null">
+                AND ss.alter_state = #{page.pageData.alterState}
+            </if>
+            <if test="page.pageData.alterTimeStart !=null">
+                AND ss.alter_time &gt;= #{page.pageData.alterTimeStart}
+            </if>
+            <if test="page.pageData.alterTimeEnd !=null">
+                AND ss.alter_time &lt;= #{page.pageData.alterTimeEnd}
+            </if>
+            <if test="page.pageData.dispatchArchivesNumber != null">
+                AND ss.dispatch_archives_number = #{page.pageData.dispatchArchivesNumber}
+            </if>
+            <if test="page.pageData.categoryCode != null">
+                ${page.pageData.categoryCode}
+            </if>
+        </if>
+    </select>
+</mapper>
