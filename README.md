@@ -8,7 +8,7 @@
 
 Slogan：**数智筑基，职引未来。**
 
-演示视频：[▶ 观看完整视频](docs/defense-demo.md)
+演示视频：[▶ 观看完整视频](docs/defense-demo.md)，3:31 开始系统演示，前面是项目介绍。
 
 ![系统分层：应用层、模型层、数据层](images/07-system-layers.png)
 
